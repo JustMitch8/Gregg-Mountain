@@ -1,0 +1,61 @@
+{
+ "alphabet-chart": {
+  "file": "sources/alphabet-chart.gif",
+  "kind": "chart",
+  "edition": "Anniversary",
+  "note": "Alphabet chart supplied by the project owner (IMG_5310.gif). Canonical frame for unit proportions.",
+  "px_to_canonical": 1.0
+ },
+ "book5000": {
+  "file": null,
+  "kind": "book",
+  "edition": "Anniversary",
+  "note": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931, plates by W. K. Richmond. Added with words. Scale to canonical is calibrated per page (about 0.38 at 200 dpi render, to be refined).",
+  "px_to_canonical": 0.377
+ },
+ "book5000-p04": {
+  "file": "sources/book5000/p04.png",
+  "sha256": "3df40d05d8fff0b8f5c5b17c408c9769c2eb32a4363a7e78a1d60e364e96ed13",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale",
+  "px_to_canonical": 0.377
+ },
+ "book5000-p05": {
+  "file": "sources/book5000/p05.png",
+  "sha256": "6defdfac459f4f4d1f1d7f9a085a9219a1ec820be33b3fcd116ff5c0376a31b2",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale",
+  "px_to_canonical": 0.377
+ },
+ "book5000-p06": {
+  "file": "sources/book5000/p06.png",
+  "sha256": "fa2fe49c29b86c7a19ed28dc01846e0cd99799369d1ea10e40d278fb7d702565",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale",
+  "px_to_canonical": 0.377
+ },
+ "book5000-p07": {
+  "file": "sources/book5000/p07.png",
+  "sha256": "e638f699f223570e470f5799c848d7b66a729c1b655b4199504c3833fb79fe41",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale",
+  "px_to_canonical": 0.377
+ },
+ "book5000-p08": {
+  "file": "sources/book5000/p08.png",
+  "sha256": "320977e098b16ef52805c6e4f619663136cb08e145a6e045e3e4d32e6ea34be6",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale",
+  "px_to_canonical": 0.377
+ }
+}
