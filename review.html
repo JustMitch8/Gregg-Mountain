@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gregg Dictionary Review</title>
+<style>
+:root{--bg:#f6f3ec;--fg:#23201b;--mut:#7a7367;--card:#fffdf8;--line:#ddd5c6;--acc:#2f5d8a;--ok:#2e8b57;--bad:#c0463a;--ink:#14213d;--tr:#d6332b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171613;--fg:#efe9dc;--mut:#a39b8b;--card:#211f1b;--line:#38342c;--acc:#7fb0e0;--ok:#5fcf93;--bad:#ef7b6e;--ink:#e8eefc;--tr:#ff7b72}}
+:root[data-theme="dark"]{--bg:#171613;--fg:#efe9dc;--mut:#a39b8b;--card:#211f1b;--line:#38342c;--acc:#7fb0e0;--ok:#5fcf93;--bad:#ef7b6e;--ink:#e8eefc;--tr:#ff7b72}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#app{max-width:760px;margin:0 auto;padding:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.sp{flex:1}.mut{color:var(--mut)}.sm{font-size:13px}
+button,select,input{font:600 16px inherit;font-family:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:11px 16px;border-radius:12px;min-height:44px}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--bg)}button.ok{background:var(--ok);border-color:var(--ok);color:var(--bg)}button.bad{color:var(--bad)}
+.big{font:700 34px Georgia,serif}.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--line);color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.bar{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--ok)}
+.stage{position:relative;margin:10px auto;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage img,.stage svg,.stage canvas{position:absolute;inset:0;width:100%;height:100%}.stage img{object-fit:fill}canvas{touch-action:none}
+textarea{width:100%;min-height:140px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px;font:12px monospace;-webkit-user-select:text;user-select:text}
+</style></head><body><div style="max-width:760px;margin:0 auto;padding:10px 14px 0"><a href="index.html" style="color:var(--acc)">← Gregg Mountain</a></div><div id="app"></div>
+<script>
+let DATA=null;
+const LS='gd-review-v1';let S={};try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+S.ev=S.ev||[];S.by=S.by||'';S.done=S.done||{};const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const A=document.getElementById('app');
+const V=[];
+let i=0,filt='todo',scope='all',mode='view',showOld=true,strokes=[],cur=null,pen=false,dims=[1,1];
+const Q=()=>V.filter(x=>(filt=='all'||!S.done[x.v.vid])&&(scope=='all'||(scope=='words')==(x.u.entity=='word')));
+function curStrokes(v){const t=[...S.ev].reverse().find(e=>e.ev=='trace'&&e.vid==v.vid);return t?t.trace.strokes:v.strokes}
+function show(){
+  const q=Q();
+  if(!q.length){A.innerHTML=`<h3>All shapes reviewed</h3><p class="mut">Export your events below.</p>${exportUI()}<div class="row"><button onclick="filt='all';i=0;show()">Review again</button></div>`;return}
+  if(i>=q.length)i=q.length-1;if(i<0)i=0;const {u,v}=q[i],done=Object.keys(S.done).length;
+  A.innerHTML=`<div class="row"><b>${i+1}/${q.length}</b><div class="bar"><i style="width:${100*done/V.length}%"></i></div><span class="mut sm">${done}/${V.length} done</span>
+   <select onchange="filt=this.value;i=0;show()"><option value="todo" ${filt=='todo'?'selected':''}>To do</option><option value="all" ${filt=='all'?'selected':''}>All</option></select><select onchange="scope=this.value;i=0;show()"><option value="all" ${scope=='all'?'selected':''}>Units + words</option><option value="units" ${scope=='units'?'selected':''}>Units</option><option value="words" ${scope=='words'?'selected':''}>Words</option></select><button onclick="showExport()">Export (${S.ev.length})</button></div>
+   <div class="row"><span class="big">${u.label}</span><span class="mut">/${u.ipa.join('/, /')}/</span></div>
+   <div class="row"><span class="chip">${u.kind}</span><span class="chip">${v.vid}</span><span class="chip">${S.done[v.vid]||v.status}</span>
+   ${u.entity=='word'?`<span class="chip">${u.form}</span><span class="mut sm">${u.units?'units (draft): '+u.units.join(' + '):'units: to annotate'} · page ${u.page}</span>`:(u.parts.length?`<span class="mut sm">parts: ${u.parts.join(' + ')}${u.compositional===true?' (exact join)':u.compositional===false?' (distinct shape)':' (undecided)'}</span>`:'')}</div>
+   ${v.context?`<div class="mut sm">context: ${v.context}</div>`:''}${u.flags.length?`<div class="mut sm">check: ${u.flags.join(', ')}</div>`:''}
+   <div class="stage" id="st"><img id="im" src="${v.crop}" alt=""><svg id="ov"></svg><canvas id="cv"></canvas></div>
+   ${u.rules&&u.rules.length?`<details style="margin:6px 0"><summary class="sm">Manual rules that apply (${u.rules.length})</summary>${u.rules.map(r=>`<p class="sm"><b>${r.id}</b> (Unit ${r.unit}, para ${r.para}): ${r.text}</p>`).join('')}</details>`:''}
+   <div class="mut sm" id="hint">${mode=='trace'?'Trace over the original with the Pencil. Draw every stroke in writing order (e.g. circle, then dot). Dots: tap.':'Red line is the current trace; the green dot is its start. Does it follow the original?'}</div>
+   <div class="row" id="ctl"></div>`;
+  const im=document.getElementById('im');im.onload=()=>{dims=[im.naturalWidth,im.naturalHeight];fit();draw(v);padInit(v)};if(im.complete)im.onload();
+  controls(v);
+}
+function fit(){const st=document.getElementById('st'),w=Math.min(A.clientWidth-28,window.innerHeight*.5*dims[0]/dims[1]);st.style.width=w+'px';st.style.height=(w*dims[1]/dims[0])+'px';
+  const cv=document.getElementById('cv'),r=st.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;document.getElementById('ov').setAttribute('viewBox',`0 0 ${dims[0]} ${dims[1]}`)}
+function draw(v){const [X0,Y0]=v.src.bbox,cs=v.src.crop_scale,ov=document.getElementById('ov');let h='';
+  if(mode=='view'||showOld)curStrokes(v).forEach(s=>{const p=s.pts.map(a=>[(a[0]-X0)*cs,(a[1]-Y0)*cs]);
+    if(s.dot)h+=`<circle cx="${p[0][0]}" cy="${p[0][1]}" r="${cs*.5}" fill="var(--tr)" opacity=".85"/>`;
+    else h+=`<polyline points="${p.map(a=>a.join(',')).join(' ')}" fill="none" stroke="var(--tr)" stroke-width="2.5" vector-effect="non-scaling-stroke" opacity=".85"/><circle cx="${p[0][0]}" cy="${p[0][1]}" r="${cs*.45}" fill="var(--ok)"/>`});
+  ov.innerHTML=h;redraw()}
+function controls(v){const c=document.getElementById('ctl');
+  c.innerHTML=mode=='view'?`<button onclick="go(-1)">←</button><button class="bad" onclick="flag()">⚑ Flag</button><button onclick="mode='trace';strokes=[];show()">✎ Retrace</button><div class="sp"></div><button class="ok" onclick="approve()">✓ Looks right</button><button onclick="go(1)">→</button>`
+   :`<button onclick="undo()">Undo</button><button onclick="strokes=[];redraw()">Clear</button><button onclick="showOld=!showOld;draw(Q()[i].v)">Old trace</button><div class="sp"></div><button onclick="mode='view';show()">Cancel</button><button class="p" onclick="saveTrace()">Save trace</button>`}
+function go(d){i+=d;show()}
+function ev(o){const {u,v}=Q()[i];return Object.assign({ev:'status',schema:1,entity:u.entity||'unit',id:u.id,vid:v.vid,by:'human:'+(S.by||'annotator'),at:new Date().toISOString()},o)}
+function nameCheck(){if(!S.by){const n=prompt('Your name or initials (stored with each annotation):','');S.by=(n||'annotator').trim()||'annotator';save()}}
+function approve(){nameCheck();const {v}=Q()[i];S.ev.push(ev({status:'reviewed'}));S.done[v.vid]='reviewed';save();show()}
+function flag(){nameCheck();const n=prompt('What is wrong?','');if(n===null)return;const {v}=Q()[i];S.ev.push(ev({ev:'flag',note:n}));S.done[v.vid]='flagged';save();show()}
+function saveTrace(){nameCheck();if(!strokes.length)return;const {u,v}=Q()[i],[X0,Y0]=v.src.bbox,cs=v.src.crop_scale,st=document.getElementById('st').getBoundingClientRect();
+  const out=strokes.map(s=>{const pts=s.map(p=>[+(X0+p.x/st.width*dims[0]/cs).toFixed(2),+(Y0+p.y/st.height*dims[1]/cs).toFixed(2)]);
+    const ext=Math.max(...s.map(p=>p.x))-Math.min(...s.map(p=>p.x))+Math.max(...s.map(p=>p.y))-Math.min(...s.map(p=>p.y)),dot=s.length<4||ext<10;
+    return dot?{pts:[pts[0]],dot:true}:{pts,dot:false,t:s.map(p=>Math.round(p.t-s[0].t)),p:s.map(p=>+p.p.toFixed(2))}});
+  S.ev.push(Object.assign(ev({ev:'trace'}),{src:v.src,trace:{frame:'image-px',strokes:out}}));delete S.ev[S.ev.length-1].status;S.done[v.vid]='corrected';save();mode='view';show()}
+/* ink */
+function padInit(v){const cv=document.getElementById('cv');if(mode!='trace'){cv.style.pointerEvents='none';return}cv.style.pointerEvents='auto';
+  cv.onpointerdown=e=>{if(e.pointerType=='pen')pen=true;if(e.pointerType=='touch'&&pen)return;cv.setPointerCapture(e.pointerId);cur=[];strokes.push(cur);add(e);e.preventDefault()};
+  cv.onpointermove=e=>{if(!cur)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(add);e.preventDefault()};
+  cv.onpointerup=cv.onpointercancel=()=>{cur=null}}
+function add(e){const r=document.getElementById('cv').getBoundingClientRect();const p={x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure||.5,t:e.timeStamp};cur.push(p);seg(cur[cur.length-2]||p,p)}
+function seg(a,b){const cv=document.getElementById('cv'),cx=cv.getContext('2d'),k=cv.width/cv.getBoundingClientRect().width;cx.strokeStyle='#2f5d8a';cx.lineCap='round';cx.lineWidth=(1.5+b.p*2)*k;cx.beginPath();cx.moveTo(a.x*k,a.y*k);cx.lineTo(b.x*k,b.y*k);cx.stroke()}
+function redraw(){const cv=document.getElementById('cv'),cx=cv.getContext('2d');cx.clearRect(0,0,cv.width,cv.height);strokes.forEach(s=>s.forEach((p,j)=>seg(s[j-1]||p,p)))}
+function undo(){strokes.pop();redraw()}
+/* export */
+function exportUI(){const txt=S.ev.map(e=>JSON.stringify(e)).join('\n');return `<p class="mut sm">${S.ev.length} new events. Copy these lines and append them to <code>data/events.jsonl</code> (or paste them to Claude).</p>
+  <textarea id="ex" readonly>${txt.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea><div class="row"><button class="p" onclick="copyEx()">Copy events</button><button class="bad" onclick="if(confirm('Clear local events? Export first.')){S.ev=[];S.done={};save();show()}">Clear local</button></div>`}
+function showExport(){A.innerHTML=`<div class="row"><button onclick="show()">← Back</button></div>`+exportUI()}
+function copyEx(){const t=document.getElementById('ex');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}}
+window.addEventListener('resize',()=>{const q=Q();if(q.length&&document.getElementById('st')){fit();draw(q[i].v)}});
+const J=async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw new Error(p+' ('+r.status+')');return (await r.text()).split('\n').filter(Boolean).map(l=>JSON.parse(l))};
+function buildData(units,words,rules,events){
+  const RU={};rules.forEach(r=>RU[r.id]=r);const rl=ids=>(ids||[]).filter(i=>RU[i]).map(i=>({id:i,unit:RU[i].src.unit,para:RU[i].src.para,text:RU[i].text}));const out=[];
+  units.forEach(u=>{const vs=[];u.variants.forEach(v=>{if(v.trace_event===undefined)return;vs.push({vid:v.vid,context:v.context,status:v.status,src:v.src,strokes:events[v.trace_event].trace.strokes,crop:'data/'+v.src.crop})});
+    out.push({id:u.id,label:u.label,kind:u.kind,ipa:u.ipa,parts:u.parts,compositional:u.compositional,flags:u.flags||[],rules:rl(u.rules),variants:vs})});
+  words.forEach(w=>{if(!w.src)return;out.push({entity:'word',id:w.id,label:w.word,form:w.form,page:w.page,kind:'word',ipa:w.ipa,parts:[],units:w.units,compositional:null,flags:w.flags||[],rules:rl(w.rules),
+    variants:[{vid:w.id,context:null,status:w.status,src:w.src,strokes:w.trace_event===undefined?[]:events[w.trace_event].trace.strokes,crop:'data/'+w.src.crop}]})});
+  return {units:out}}
+async function boot(){A.innerHTML='<p class="mut">Loading dictionary…</p>';
+  try{const [u,w,r,e]=await Promise.all([J('data/units.jsonl'),J('data/words.jsonl'),J('data/rules.jsonl'),J('data/events.jsonl')]);DATA=buildData(u,w,r,e);DATA.units.forEach(x=>x.variants.forEach(v=>V.push({u:x,v})));show()}
+  catch(err){A.innerHTML='<h3>Could not load the data</h3><p class="mut sm">'+err.message+'<br>Open this page from your GitHub Pages address (or run <code>python3 -m http.server</code> in the repo folder), so the data files can be fetched.</p>'}}
+boot();
+</script></body></html>
