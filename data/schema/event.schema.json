@@ -1,0 +1,8 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"gregg-dictionary/event.schema.json","title":"Annotation event (append-only; the source of truth for human work)",
+"type":"object","required":["ev","schema","entity","id","vid","by","at"],
+"properties":{"ev":{"enum":["trace","status","flag"]},"schema":{"type":"integer"},"entity":{"enum":["unit","word"]},"id":{"type":"string"},"vid":{"type":"string"},
+ "by":{"type":"string","description":"'auto:<tool>-<version>' or 'human:<name>'."},"at":{"type":"string","format":"date-time"},
+ "src":{"type":"object","description":"Which image (by sha256), which bbox and which crop the trace refers to. Coordinates below are in this source's pixels."},
+ "trace":{"type":"object","required":["frame","strokes"],"properties":{"frame":{"const":"image-px","description":"Absolute pixel coordinates of the source image. Raw, never converted."},
+   "strokes":{"type":"array","items":{"type":"object","required":["pts","dot"],"properties":{"pts":{"type":"array"},"dot":{"type":"boolean"},"t":{"type":"array","description":"Optional per-point timestamps (ms)."},"p":{"type":"array","description":"Optional per-point pen pressure 0-1."}}}}},
+ "status":{"enum":["auto","corrected","reviewed","verified"]},"note":{"type":"string"}}}

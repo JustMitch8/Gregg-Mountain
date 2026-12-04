@@ -1,0 +1,62 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "gregg-dictionary/rule.schema.json",
+ "title": "Rule from the manual",
+ "type": "object",
+ "required": [
+  "schema",
+  "id",
+  "kind",
+  "src",
+  "text"
+ ],
+ "properties": {
+  "schema": {
+   "const": 1
+  },
+  "id": {
+   "type": "string"
+  },
+  "kind": {
+   "enum": [
+    "direction",
+    "shape",
+    "joining",
+    "selection",
+    "general"
+   ]
+  },
+  "src": {
+   "type": "object",
+   "required": [
+    "book",
+    "unit",
+    "para",
+    "verified"
+   ],
+   "properties": {
+    "verified": {
+     "enum": [
+      "manual-text",
+      "5000-forms-plate",
+      "inferred"
+     ]
+    }
+   }
+  },
+  "text": {
+   "type": "string",
+   "description": "Paraphrase, not a quotation."
+  },
+  "units": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "selects": {
+   "type": "object",
+   "description": "variant id -> condition, for selection rules."
+  }
+ }
+}

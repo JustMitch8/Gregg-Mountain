@@ -1,0 +1,111 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "gregg-dictionary/word.schema.json",
+ "title": "Gregg dictionary word (compiled record)",
+ "type": "object",
+ "required": [
+  "schema",
+  "id",
+  "word",
+  "form",
+  "ipa",
+  "units_status",
+  "status"
+ ],
+ "properties": {
+  "schema": {
+   "const": 1
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9]+:(full|short)[0-9]*$",
+   "description": "<spelling>:<form>. Stable."
+  },
+  "word": {
+   "type": "string"
+  },
+  "form": {
+   "enum": [
+    "full",
+    "short"
+   ],
+   "description": "full = written out letter by letter; short = brief form or other abbreviation."
+  },
+  "freq": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 5,
+   "description": "Thousand-block of the Horn frequency list as printed in the 5,000 Forms."
+  },
+  "ipa": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "General American broad IPA; alternatives allowed."
+  },
+  "ipa_source": {
+   "type": "string",
+   "description": "e.g. claude-draft; human:<name> after review."
+  },
+  "units": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "items": {
+    "type": "string"
+   },
+   "description": "Unit ids in writing order. null until annotated."
+  },
+  "units_status": {
+   "enum": [
+    "draft",
+    "needs-annotation",
+    "reviewed",
+    "verified"
+   ]
+  },
+  "spans": {
+   "type": [
+    "array",
+    "null"
+   ],
+   "description": "Planned: [{unit, from, to, rule, rotation}] indexes into the pen path. Added when span annotation starts."
+  },
+  "link": {
+   "type": "object",
+   "description": "Other form of the same word: {full: id|null, short: id|null}."
+  },
+  "intro": {
+   "type": "object"
+  },
+  "page": {
+   "type": "integer"
+  },
+  "flags": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "shape": {
+   "type": "object"
+  },
+  "anchors": {
+   "type": "object"
+  },
+  "src": {
+   "type": "object"
+  },
+  "status": {
+   "enum": [
+    "missing",
+    "auto",
+    "corrected",
+    "reviewed",
+    "verified"
+   ]
+  }
+ }
+}

@@ -1,0 +1,253 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "gregg-dictionary/unit.schema.json",
+ "title": "Gregg dictionary unit (compiled record)",
+ "type": "object",
+ "required": [
+  "schema",
+  "id",
+  "label",
+  "kind",
+  "ipa",
+  "parts",
+  "compositional",
+  "variants"
+ ],
+ "properties": {
+  "schema": {
+   "const": 1,
+   "description": "Major schema version. Within a major version changes are additive only."
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9-]*$",
+   "description": "Stable. Never renamed or reused. Retire with `superseded_by`."
+  },
+  "label": {
+   "type": "string",
+   "description": "Natural-language label for rendering, e.g. 'ay (day)'."
+  },
+  "kind": {
+   "enum": [
+    "stroke",
+    "circle",
+    "hook",
+    "vowel",
+    "diphthong",
+    "blend",
+    "mark",
+    "affix"
+   ]
+  },
+  "ipa": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "General American IPA sounds this unit can express. Many-to-one is normal (s: s,z)."
+  },
+  "parts": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Unit ids this unit is built from."
+  },
+  "compositional": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "true = shape is exactly its parts joined; false = a distinct shape; null = not yet decided."
+  },
+  "composition_note": {
+   "type": "string"
+  },
+  "intro": {
+   "type": "object",
+   "properties": {
+    "unit": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "para": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    }
+   }
+  },
+  "flags": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "superseded_by": {
+   "type": "string"
+  },
+  "variants": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "vid",
+     "status"
+    ],
+    "properties": {
+     "vid": {
+      "type": "string"
+     },
+     "context": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Joining rule or condition selecting this variant. Free text until rules.jsonl exists."
+     },
+     "status": {
+      "enum": [
+       "planned",
+       "missing",
+       "auto",
+       "corrected",
+       "reviewed",
+       "verified"
+      ]
+     },
+     "shape": {
+      "type": "object",
+      "required": [
+       "frame",
+       "strokes",
+       "path"
+      ],
+      "properties": {
+       "frame": {
+        "const": "image-px-rel"
+       },
+       "strokes": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "object",
+         "required": [
+          "pts",
+          "dot"
+         ],
+         "properties": {
+          "pts": {
+           "type": "array",
+           "minItems": 1,
+           "items": {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+           }
+          },
+          "dot": {
+           "type": "boolean"
+          },
+          "synth": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "path": {
+        "type": "string"
+       },
+       "bbox": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 4,
+        "maxItems": 4
+       }
+      }
+     },
+     "anchors": {
+      "type": "object"
+     },
+     "src": {
+      "type": "object",
+      "required": [
+       "source",
+       "sha256",
+       "bbox",
+       "crop",
+       "crop_scale"
+      ]
+     },
+     "trace_event": {
+      "type": "integer"
+     },
+     "traced_by": {
+      "type": "string"
+     },
+     "notes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "direction": {
+      "type": "object",
+      "description": "How the shape is written, from the manual.",
+      "properties": {
+       "travel": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "ltr, ltr-up, down, ..."
+       },
+       "rotation": {
+        "enum": [
+         "cw",
+         "ccw",
+         "left",
+         "right",
+         null
+        ],
+        "description": "Writing motion; cw/ccw for circles, left/right for curves taken from the manual's motion ovals."
+       },
+       "deep_end": {
+        "enum": [
+         "start",
+         "end",
+         null
+        ]
+       },
+       "source": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     },
+     "planned": {
+      "type": "boolean",
+      "description": "Variant is known to exist but has no trace yet."
+     }
+    }
+   }
+  },
+  "rules": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Rule ids (data/rules.jsonl) that govern this unit."
+  }
+ }
+}
