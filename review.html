@@ -40,17 +40,28 @@ function show(){
    ${v.context?`<div class="mut sm">context: ${v.context}</div>`:''}${u.flags.length?`<div class="mut sm">check: ${u.flags.join(', ')}</div>`:''}
    <div class="stage" id="st"><img id="im" src="${v.crop}" alt=""><svg id="ov"></svg><canvas id="cv"></canvas></div>
    ${u.rules&&u.rules.length?`<details style="margin:6px 0"><summary class="sm">Manual rules that apply (${u.rules.length})</summary>${u.rules.map(r=>`<p class="sm"><b>${r.id}</b> (Unit ${r.unit}, para ${r.para}): ${r.text}</p>`).join('')}</details>`:''}
-   <div class="mut sm" id="hint">${mode=='trace'?'Trace over the original with the Pencil. Draw every stroke in writing order (e.g. circle, then dot). Dots: tap.':'Red line is the current trace; the green dot is its start. Does it follow the original?'}</div>
+   <div class="mut sm" id="hint">${mode=='trace'?'Trace over the original with the Pencil. Draw every stroke in writing order (e.g. circle, then dot). Dots: tap.':'The trace runs green (pen down) to red (pen up) along the whole word. Does it follow the original?'}</div>
    <div class="row" id="ctl"></div>`;
-  const im=document.getElementById('im');im.onload=()=>{dims=[im.naturalWidth,im.naturalHeight];fit();draw(v);padInit(v)};if(im.complete)im.onload();
+  const im=document.getElementById('im');im.onload=()=>{dims=[im.naturalWidth,im.naturalHeight];fit();draw(v);padInit(v)};im.onerror=()=>{const st=document.getElementById('st');st.style.width='100%';st.style.height='90px';st.innerHTML='<div class="sm" style="padding:14px;color:var(--bad)">Image not found: '+v.crop+'<br><span class="mut">Check that this file is in the repo (data/sources).</span></div>'};if(im.complete)(im.naturalWidth?im.onload():im.onerror());
   controls(v);
 }
 function fit(){const st=document.getElementById('st'),w=Math.min(A.clientWidth-28,window.innerHeight*.5*dims[0]/dims[1]);st.style.width=w+'px';st.style.height=(w*dims[1]/dims[0])+'px';
   const cv=document.getElementById('cv'),r=st.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;document.getElementById('ov').setAttribute('viewBox',`0 0 ${dims[0]} ${dims[1]}`)}
+const gdark=()=>{const t=document.documentElement.dataset.theme;return t=='dark'||(t!='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};
+const gcol=t=>`hsl(${Math.round(135-130*Math.max(0,Math.min(1,t)))},72%,${gdark()?62:42}%)`;
+function gradSvg(strokes,X0,Y0,cs){   // green (start) -> red (end) across the whole word; dots keep the value reached so far
+  const H=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),len=s=>{let l=0;for(let i=1;i<s.pts.length;i++)l+=H(s.pts[i],s.pts[i-1]);return l};
+  const tot=strokes.filter(s=>!s.dot).reduce((a,s)=>a+len(s),0)||1;let cum=0,h='';
+  strokes.forEach(s=>{
+    if(s.dot){h+=`<circle cx="${(s.pts[0][0]-X0)*cs}" cy="${(s.pts[0][1]-Y0)*cs}" r="${cs*.55}" fill="${gcol(cum/tot)}"/>`;return}
+    const P=s.pts;if(P.length<2)return;const ca=[0];for(let i=1;i<P.length;i++)ca.push(ca[i-1]+H(P[i],P[i-1]));
+    const n=Math.min(100,P.length-1),idx=[];for(let k=0;k<=n;k++)idx.push(Math.round(k*(P.length-1)/n));
+    for(let k=0;k<n;k++){const a=idx[k],b=idx[k+1];if(b<=a)continue;let d='';for(let i=a;i<=b;i++)d+=(i==a?'M':'L')+((P[i][0]-X0)*cs).toFixed(1)+' '+((P[i][1]-Y0)*cs).toFixed(1);
+      h+=`<path d="${d}" fill="none" stroke="${gcol((cum+(ca[a]+ca[b])/2)/tot)}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
+    cum+=ca[ca.length-1]});
+  return h}
 function draw(v){const [X0,Y0]=v.src.bbox,cs=v.src.crop_scale,ov=document.getElementById('ov');let h='';
-  if(mode=='view'||showOld)curStrokes(v).forEach(s=>{const p=s.pts.map(a=>[(a[0]-X0)*cs,(a[1]-Y0)*cs]);
-    if(s.dot)h+=`<circle cx="${p[0][0]}" cy="${p[0][1]}" r="${cs*.5}" fill="var(--tr)" opacity=".85"/>`;
-    else h+=`<polyline points="${p.map(a=>a.join(',')).join(' ')}" fill="none" stroke="var(--tr)" stroke-width="2.5" vector-effect="non-scaling-stroke" opacity=".85"/><circle cx="${p[0][0]}" cy="${p[0][1]}" r="${cs*.45}" fill="var(--ok)"/>`});
+  if(mode=='view'||showOld)h=gradSvg(curStrokes(v),X0,Y0,cs);
   ov.innerHTML=h;redraw()}
 function controls(v){const c=document.getElementById('ctl');
   c.innerHTML=mode=='view'?`<button onclick="go(-1)">←</button><button class="bad" onclick="flag()">⚑ Flag</button><button onclick="mode='trace';strokes=[];show()">✎ Retrace</button><div class="sp"></div><button class="ok" onclick="approve()">✓ Looks right</button><button onclick="go(1)">→</button>`
@@ -70,7 +81,7 @@ function padInit(v){const cv=document.getElementById('cv');if(mode!='trace'){cv.
   cv.onpointerdown=e=>{if(e.pointerType=='pen')pen=true;if(e.pointerType=='touch'&&pen)return;cv.setPointerCapture(e.pointerId);cur=[];strokes.push(cur);add(e);e.preventDefault()};
   cv.onpointermove=e=>{if(!cur)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(add);e.preventDefault()};
   cv.onpointerup=cv.onpointercancel=()=>{cur=null}}
-function add(e){const r=document.getElementById('cv').getBoundingClientRect();const p={x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure||.5,t:e.timeStamp};cur.push(p);seg(cur[cur.length-2]||p,p)}
+function add(e){const r=document.getElementById('cv').getBoundingClientRect();const p={x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure||.5,t:e.timeStamp};const l=cur[cur.length-1];if(l&&(p.t<=l.t||Math.hypot(p.x-l.x,p.y-l.y)<0.4))return;cur.push(p);seg(cur[cur.length-2]||p,p)}
 function seg(a,b){const cv=document.getElementById('cv'),cx=cv.getContext('2d'),k=cv.width/cv.getBoundingClientRect().width;cx.strokeStyle='#2f5d8a';cx.lineCap='round';cx.lineWidth=(1.5+b.p*2)*k;cx.beginPath();cx.moveTo(a.x*k,a.y*k);cx.lineTo(b.x*k,b.y*k);cx.stroke()}
 function redraw(){const cv=document.getElementById('cv'),cx=cv.getContext('2d');cx.clearRect(0,0,cv.width,cv.height);strokes.forEach(s=>s.forEach((p,j)=>seg(s[j-1]||p,p)))}
 function undo(){strokes.pop();redraw()}
