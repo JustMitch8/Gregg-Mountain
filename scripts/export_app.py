@@ -16,17 +16,18 @@ def resample(p,step):
         u=(t-d[j])/((d[j+1]-d[j]) or 1);out.append([p[j][0]+(p[j+1][0]-p[j][0])*u,p[j][1]+(p[j+1][1]-p[j][1])*u])
     return out
 def conv(shape,source):
-    s=SJ[source]['px_to_canonical']*APP;x0,y0,x1,y1=shape['bbox'];cx,cy=(x0+x1)/2,(y0+y1)/2;parts=[]
+    s=SJ[source]['px_to_canonical']*APP;x0,y0,x1,y1=shape['bbox'];cx,cy=(x0+x1)/2,(y0+y1)/2;parts=[];dots=[]
     for st in shape['strokes']:
         pts=[[round((x-cx)*s+300,1),round((y-cy)*s+170,1)] for x,y in st['pts']]
-        parts.append(f'M{pts[0][0]} {pts[0][1]}' if st['dot'] else bez([[round(a,1),round(b,1)] for a,b in resample(pts,8.0)]))
-    return ' '.join(parts)
+        if st['dot']:dots.append([pts[0][0],pts[0][1],(st.get('progress') or [1])[0]])
+        else:parts.append(bez([[round(a,1),round(b,1)] for a,b in resample(pts,8.0)]))
+    return ' '.join(parts),dots
 out={}
 for u in load(f'{D}/units.jsonl'):
     for v in u['variants']:
-        if 'shape' in v:out[v['vid']]=dict(kind='unit',unit=u['id'],d=conv(v['shape'],v['src']['source']),status=v['status'])
+        if 'shape' in v:d,dt=conv(v['shape'],v['src']['source']);out[v['vid']]=dict(kind='unit',unit=u['id'],d=d,status=v['status'],**({'dots':dt} if dt else {}))
 for w in load(f'{D}/words.jsonl'):
-    if 'shape' in w:out[w['id']]=dict(kind='word',word=w['word'],form=w['form'],d=conv(w['shape'],w['src']['source']),status=w['status'])
+    if 'shape' in w:d,dt=conv(w['shape'],w['src']['source']);out[w['id']]=dict(kind='word',word=w['word'],form=w['form'],d=d,status=w['status'],**({'dots':dt} if dt else {}))
 os.makedirs(f'{D}/export',exist_ok=True)
 json.dump(dict(version=1,built=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),frame='app-600x320',shapes=out),open(f'{D}/export/app-shapes.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print('exported',len(out),'shapes')

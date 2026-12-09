@@ -12,13 +12,45 @@ def bez(p):
         s+=f' C{c1[0]:.2f} {c1[1]:.2f} {c2[0]:.2f} {c2[1]:.2f} {p2[0]} {p2[1]}'
     return s
 def ang(a,b):return round(math.degrees(math.atan2(b[1]-a[1],b[0]-a[0])),1)
-def compile_shape(tr):
-    sts=[s for s in tr['strokes']];ox,oy=sts[0]['pts'][0]   # origin = first point of first stroke; frame 'image-px-rel'
+def thin(p,step=0.75):
+    if len(p)<8:return p
+    d=[0.0]
+    for a,b in zip(p,p[1:]):d.append(d[-1]+math.hypot(b[0]-a[0],b[1]-a[1]))
+    if d[-1]<step*3:return [p[0],p[-1]]
+    n=int(d[-1]/step)+1;out=[];j=0
+    for k in range(n+1):
+        t=min(d[-1],k*d[-1]/n)
+        while j<len(d)-2 and d[j+1]<t:j+=1
+        u=(t-d[j])/((d[j+1]-d[j]) or 1);out.append([round(p[j][0]+(p[j+1][0]-p[j][0])*u,2),round(p[j][1]+(p[j+1][1]-p[j][1])*u,2)])
+    return out
+def join_strokes(sts,thr):
+    """Merge line strokes whose end is within thr source px of another's start (skeleton gaps), keeping dots. Returns (strokes, merges)."""
+    lines=[dict(s) for s in sts if not s['dot']];dots=[s for s in sts if s['dot']];m=0
+    while len(lines)>1:
+        best=None
+        for i,a in enumerate(lines):
+            for j,b in enumerate(lines):
+                if i==j:continue
+                d=math.hypot(a['pts'][-1][0]-b['pts'][0][0],a['pts'][-1][1]-b['pts'][0][1])
+                if best is None or d<best[0]:best=(d,i,j)
+        if best[0]>thr:break
+        _,i,j=best;lines[i]=dict(lines[i],pts=lines[i]['pts']+lines[j]['pts']);lines.pop(j);m+=1
+    return lines+dots,m
+def compile_shape(tr,join=0):
+    raw=tr['strokes'];merged=0
+    if join:raw,merged=join_strokes(raw,join)
+    sts=[dict(s,pts=s['pts'] if s['dot'] else thin(s['pts'])) for s in raw];ox,oy=sts[0]['pts'][0]   # origin = first point of first stroke; frame 'image-px-rel'
     rel=[dict(pts=[[round(x-ox,2),round(y-oy,2)] for x,y in s['pts']],dot=s['dot']) for s in sts]
+    sl=lambda q:sum(math.hypot(q[i+1][0]-q[i][0],q[i+1][1]-q[i][1]) for i in range(len(q)-1))
+    tot=sum(sl(q['pts']) for q in rel if not q['dot']);cum=0.0
+    for q in rel:   # progress 0 (start, green) -> 1 (end, red) across the whole word; a dot written after the stroke keeps the value reached
+        if q['dot']:q['progress']=[round(cum/tot,4)]*2 if tot else [0,0]
+        else:
+            l=sl(q['pts']);q['progress']=[round(cum/tot,4),round((cum+l)/tot,4)] if tot else [0,1];cum+=l
     allp=[p for s in rel for p in s['pts']];xs=[p[0] for p in allp];ys=[p[1] for p in allp]
     m=rel[0]['pts'];k=min(4,len(m)-1)
     anchors=dict(start=dict(pt=m[0],angle=ang(m[0],m[k]) if k else None),end=dict(pt=m[-1],angle=ang(m[-1-k],m[-1]) if k else None))
-    return dict(frame='image-px-rel',strokes=rel,path=' '.join(bez(s['pts']) for s in rel),bbox=[min(xs),min(ys),max(xs),max(ys)]),anchors
+    return dict(frame='image-px-rel',merged_gaps=merged,strokes=rel,path=' '.join(bez(s['pts']) for s in rel),bbox=[min(xs),min(ys),max(xs),max(ys)]),anchors
 def main():
     meta=load('data/units.meta.jsonl');ev=load('data/events.jsonl');cur={};stat={};flags={}
     for i,e in enumerate(ev):
@@ -42,7 +74,7 @@ def main():
     for w in wm:
         k=('word',w['id'],w['id']);r=dict(w);r['rules']=PR.get(w['intro']['para'],[])
         if k in cur:
-            i,e=cur[k];shape,anchors=compile_shape(e['trace']);r.update(shape=shape,anchors=anchors,src=e['src'],trace_event=i,traced_by=e['by'],status=stat[k],notes=flags.get(k,[]))
+            i,e=cur[k];shape,anchors=compile_shape(e['trace'],join=14 if str(e['src'].get('source','')).startswith('book') else 0);r.update(shape=shape,anchors=anchors,src=e['src'],trace_event=i,traced_by=e['by'],status=stat[k],notes=flags.get(k,[]))
         else:
             r['status']='missing'
             if 'src_hint' in r:r['src']=r['src_hint']
