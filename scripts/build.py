@@ -1,6 +1,8 @@
 """Compile data/units.meta.jsonl + data/events.jsonl -> data/units.jsonl (+ preview/units_overview.png).
 units.jsonl is GENERATED. Never hand-edit it. Human work lives in events.jsonl (append-only) and units.meta.jsonl."""
 import os,json,math,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import stroke_order as SO
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(p):return [json.loads(l) for l in open(f'{ROOT}/{p}') if l.strip()]
 def bez(p):
@@ -36,10 +38,11 @@ def join_strokes(sts,thr):
         if best[0]>thr:break
         _,i,j=best;lines[i]=dict(lines[i],pts=lines[i]['pts']+lines[j]['pts']);lines.pop(j);m+=1
     return lines+dots,m
-def compile_shape(tr,join=0):
+def compile_shape(tr,join=0,order=False):
     raw=tr['strokes'];merged=0
     if join:raw,merged=join_strokes(raw,join)
-    sts=[dict(s,pts=s['pts'] if s['dot'] else thin(s['pts'])) for s in raw];ox,oy=sts[0]['pts'][0]   # origin = first point of first stroke; frame 'image-px-rel'
+    if order:raw=SO.order_strokes(raw)   # sounds in the order they occur: h-dot first, dot between sounds splits the outline, ing-dot last
+    sts=[dict(s,pts=s['pts'] if s['dot'] else thin(s['pts'])) for s in raw];ox,oy=([q for q in sts if not q['dot']] or sts)[0]['pts'][0]   # origin = first point of the outline (never a dot); frame 'image-px-rel'
     rel=[dict(pts=[[round(x-ox,2),round(y-oy,2)] for x,y in s['pts']],dot=s['dot']) for s in sts]
     sl=lambda q:sum(math.hypot(q[i+1][0]-q[i][0],q[i+1][1]-q[i][1]) for i in range(len(q)-1))
     tot=sum(sl(q['pts']) for q in rel if not q['dot']);cum=0.0
@@ -48,8 +51,8 @@ def compile_shape(tr,join=0):
         else:
             l=sl(q['pts']);q['progress']=[round(cum/tot,4),round((cum+l)/tot,4)] if tot else [0,1];cum+=l
     allp=[p for s in rel for p in s['pts']];xs=[p[0] for p in allp];ys=[p[1] for p in allp]
-    m=rel[0]['pts'];k=min(4,len(m)-1)
-    anchors=dict(start=dict(pt=m[0],angle=ang(m[0],m[k]) if k else None),end=dict(pt=m[-1],angle=ang(m[-1-k],m[-1]) if k else None))
+    ln=[q for q in rel if not q['dot']] or rel;m=ln[0]['pts'];m2=ln[-1]['pts'];k=min(4,len(m)-1);k2=min(4,len(m2)-1)
+    anchors=dict(start=dict(pt=m[0],angle=ang(m[0],m[k]) if k else None),end=dict(pt=m2[-1],angle=ang(m2[-1-k2],m2[-1]) if k2 else None))
     return dict(frame='image-px-rel',merged_gaps=merged,strokes=rel,path=' '.join(bez(s['pts']) for s in rel),bbox=[min(xs),min(ys),max(xs),max(ys)]),anchors
 def main():
     meta=load('data/units.meta.jsonl');ev=load('data/events.jsonl');cur={};stat={};flags={}
@@ -74,7 +77,7 @@ def main():
     for w in wm:
         k=('word',w['id'],w['id']);r=dict(w);r['rules']=PR.get(w['intro']['para'],[])
         if k in cur:
-            i,e=cur[k];shape,anchors=compile_shape(e['trace'],join=14 if str(e['src'].get('source','')).startswith('book') else 0);r.update(shape=shape,anchors=anchors,src=e['src'],trace_event=i,traced_by=e['by'],status=stat[k],notes=flags.get(k,[]))
+            i,e=cur[k];shape,anchors=compile_shape(e['trace'],join=14 if str(e['src'].get('source','')).startswith('book') else 0,order=True);r.update(shape=shape,anchors=anchors,src=e['src'],trace_event=i,traced_by=e['by'],status=stat[k],notes=flags.get(k,[]))
         else:
             r['status']='missing'
             if 'src_hint' in r:r['src']=r['src_hint']
