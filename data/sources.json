@@ -57,5 +57,535 @@
   "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
   "render": "pdftoppm 200 dpi grayscale",
   "px_to_canonical": 0.377
+ },
+ "book5000-p09": {
+  "file": "sources/book5000/p09.png",
+  "sha256": "6ee7a43cc366cbd9a291558f39f0b34b671bc0ced85680db9b28fa7353f18dbf",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 9 -l 9 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p10": {
+  "file": "sources/book5000/p10.png",
+  "sha256": "72d909df711c38694e32587e2a63c9a9c9223ea721d00c9ae9e16aa92662a3e5",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 10 -l 10 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p11": {
+  "file": "sources/book5000/p11.png",
+  "sha256": "fe42aa71619298126506c7c68d4917f7173bd9fd870a14a96f6fb8cea361aec0",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 11 -l 11 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p12": {
+  "file": "sources/book5000/p12.png",
+  "sha256": "a2a8eb0ff976e0f891189e0123fcbdc6770028cb8f8ea37f0f746cf1820a3cff",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 12 -l 12 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p13": {
+  "file": "sources/book5000/p13.png",
+  "sha256": "5c18747d7c5ce2ac7ea68dd22600f552b0f10cd10271263d598db40dd1ac72c4",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 13 -l 13 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p14": {
+  "file": "sources/book5000/p14.png",
+  "sha256": "9c568cb2f2f53c2f82db094e459f287795d9eb2165db58f37b7449df938129d7",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 14 -l 14 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p15": {
+  "file": "sources/book5000/p15.png",
+  "sha256": "b6f2b8dad6027ca0c76af641c399eef5e2fe18552185debcb49dc155839f09f1",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 15 -l 15 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p16": {
+  "file": "sources/book5000/p16.png",
+  "sha256": "a36e7fa23e33d269b8ccdb7e217a3df1269161d510101db26c3d1e8519b558a2",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 16 -l 16 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p17": {
+  "file": "sources/book5000/p17.png",
+  "sha256": "ee918ec0d370a2ccacd1f42d8f4f3d87d89084adae9c8d274c94b86b82cf1ff5",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 17 -l 17 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p18": {
+  "file": "sources/book5000/p18.png",
+  "sha256": "67e3a7f0ccee1b6d6698109ce06a38ff64fa6803c98d3b9023d13b659d6565ef",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 18 -l 18 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p19": {
+  "file": "sources/book5000/p19.png",
+  "sha256": "4a463d136d3eba0f2ddeabd8b76f5a58ebb83ec7139681817d9f8e78a2e426f9",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 19 -l 19 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p20": {
+  "file": "sources/book5000/p20.png",
+  "sha256": "92ddecc076d2782624240c660e5622957080359a5445ebe2770eef11d05c18b9",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 20 -l 20 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p21": {
+  "file": "sources/book5000/p21.png",
+  "sha256": "742806119dec68239d2209479365b9c3ad51f21a925de3bdae18ae7cb0afe4a7",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 21 -l 21 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p22": {
+  "file": "sources/book5000/p22.png",
+  "sha256": "ba8bee5d6025face6553a154411fa69c05d60af44a10ba6334aa6a0afc0adc34",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 22 -l 22 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p23": {
+  "file": "sources/book5000/p23.png",
+  "sha256": "4aaafb8f2f91ed740bf9f6c48f766cb49f5da1dca4b050e989bd426f6d989480",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 23 -l 23 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p24": {
+  "file": "sources/book5000/p24.png",
+  "sha256": "29f5a037e0c90ea0e8b5e600b246f9e215953cc18dab6a45a8cd8facbb9d4f2b",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 24 -l 24 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p25": {
+  "file": "sources/book5000/p25.png",
+  "sha256": "54520dc841db9f32d46f1491b81ff9fc5be2c22c63510716cec50a937cc57662",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 25 -l 25 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p26": {
+  "file": "sources/book5000/p26.png",
+  "sha256": "7eed5f27b0c60c750ddc14d8bc3ca28d5bae345697de4e9177e2f5428c3eb81b",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 26 -l 26 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p27": {
+  "file": "sources/book5000/p27.png",
+  "sha256": "910469474aa98b437597398a968e03f618a986ee30f3654f4631f8dfed4b16ba",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 27 -l 27 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p28": {
+  "file": "sources/book5000/p28.png",
+  "sha256": "5daf740280d5d59bf90ad75f12f91bf118082a63cd227be3c21996d6eecb4ac9",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 28 -l 28 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p29": {
+  "file": "sources/book5000/p29.png",
+  "sha256": "7c8a170f10246c3cb2a53d9170c3277881301493482cbf03494b8d950ae8ec97",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 29 -l 29 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p30": {
+  "file": "sources/book5000/p30.png",
+  "sha256": "18652ffc85b3c1569d0e68149219590503f8c25d67a51d582f8e21705ae08a44",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 30 -l 30 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p31": {
+  "file": "sources/book5000/p31.png",
+  "sha256": "2ef7ab960f5c30cbe28c55708a7de6d4a60ecd8c5196a9c37c5e2a429c3cfd7c",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 31 -l 31 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p32": {
+  "file": "sources/book5000/p32.png",
+  "sha256": "151372c23915bb2b75d4190152eb5b1af7c2faad3dc8db87072077d6fc351ce8",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 32 -l 32 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p33": {
+  "file": "sources/book5000/p33.png",
+  "sha256": "8c9b97f66b2d4e6a5e55a3225407e397d36ed16d20701d5b6a0055bbf956555c",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 33 -l 33 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p34": {
+  "file": "sources/book5000/p34.png",
+  "sha256": "79c722ea0585f1a6278cfab6613db09a6c7b1995fb3a3a227b023ca71bad193d",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 34 -l 34 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p35": {
+  "file": "sources/book5000/p35.png",
+  "sha256": "22da8c143764119850855e9068cf8bbd3ea977460e2ac6b9a2dd236c34247ae2",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 35 -l 35 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p36": {
+  "file": "sources/book5000/p36.png",
+  "sha256": "de82e8824826e11c06de5740797a8e8e88b67a1702a2a18c5bea107b9af80810",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 36 -l 36 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p37": {
+  "file": "sources/book5000/p37.png",
+  "sha256": "db69c0a16323c9494781b212c38b8296690682a48a1e24b7761a799acaf2dd21",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 37 -l 37 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p38": {
+  "file": "sources/book5000/p38.png",
+  "sha256": "4ca39be3fd0027c35b7b606fda7ac208563cd66dc5a3a19241a614fe32da2c5f",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 38 -l 38 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p39": {
+  "file": "sources/book5000/p39.png",
+  "sha256": "8167af22eff534dd966dd49f8513761cfa3b1e0635d05bd1d3da9dac2b8ff137",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 39 -l 39 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p40": {
+  "file": "sources/book5000/p40.png",
+  "sha256": "ce084085564c95e8ed985b9133ff6bd495da4a3109970eec43cfad21bf54d288",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 40 -l 40 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p41": {
+  "file": "sources/book5000/p41.png",
+  "sha256": "4d5cc937888512cf54a3f852afcdb608591cab012e21934b53883e53bb06a337",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 41 -l 41 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p42": {
+  "file": "sources/book5000/p42.png",
+  "sha256": "6c6bc893663ae902e1b73324c7860337984d4561446427105dff239ac8750879",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 42 -l 42 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p43": {
+  "file": "sources/book5000/p43.png",
+  "sha256": "6120836837a0ca9cee0eacc7afe952a6704c6f75e968881d86f1bccb16cd5c4f",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 43 -l 43 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p45": {
+  "file": "sources/book5000/p45.png",
+  "sha256": "9a4bb809b08dbc31f2d92fe386cd554a13d2ca0f3047478370e4c60841c12e52",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 45 -l 45 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p46": {
+  "file": "sources/book5000/p46.png",
+  "sha256": "f343eeef0ccc1dbf0df78c3c91c8474c58c9eb1044c458e2073a3046076b2636",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 46 -l 46 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p47": {
+  "file": "sources/book5000/p47.png",
+  "sha256": "988c00d49975975d0c828c3603d6d37f372414b7e9dd9dbfa72a9c2442e3a630",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 47 -l 47 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p48": {
+  "file": "sources/book5000/p48.png",
+  "sha256": "382df1a7359688e5b4bd2bf3ae0f12c4717cb03b0ff53c7a06e44438454aa666",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 48 -l 48 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p49": {
+  "file": "sources/book5000/p49.png",
+  "sha256": "fd181baeb768d8bfeacd59df2212a7c4ea0ac2495f0f98c661ae513c57d03e14",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 49 -l 49 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p51": {
+  "file": "sources/book5000/p51.png",
+  "sha256": "35f702bdaf23b5630fbe84899521bebe80ee367f5c20f8c2d357185d212cfce3",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 51 -l 51 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p52": {
+  "file": "sources/book5000/p52.png",
+  "sha256": "6fcfc5d5386be81e46829db5b62de06005a8101f505d21cbe21d843a82b0f5d8",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 52 -l 52 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p53": {
+  "file": "sources/book5000/p53.png",
+  "sha256": "a947053c45f6d6bc0e882005d147698992f49e95cfc8a850562f6ab86ed47436",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 53 -l 53 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p54": {
+  "file": "sources/book5000/p54.png",
+  "sha256": "72bcbbb93457c2bbc9f26589d8e4c55405d103d25a455b03105ab1fe6e798711",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 54 -l 54 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p55": {
+  "file": "sources/book5000/p55.png",
+  "sha256": "fce04a6f97a7232addc8d4df95e748c3f7ca2392d0e74eb467bc3acf3e83a4fb",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 55 -l 55 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p56": {
+  "file": "sources/book5000/p56.png",
+  "sha256": "02a3bb8c858259262d47822cab1a01da8f91631d5cec27227afc5fa83bbfac97",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 56 -l 56 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p57": {
+  "file": "sources/book5000/p57.png",
+  "sha256": "b178002381c7f8749f034692e564fea177ab8a13710f0ab919b44d380edba54a",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 57 -l 57 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p58": {
+  "file": "sources/book5000/p58.png",
+  "sha256": "01dec9b696098c7e1107c58e3faecbe60b3fd6a35fc12474ee425dbd52a6d818",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 58 -l 58 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p59": {
+  "file": "sources/book5000/p59.png",
+  "sha256": "97a337a62f4995c4e14c5927bb75d9af74db84b53533b8985cd57389ac7131fa",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 59 -l 59 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p60": {
+  "file": "sources/book5000/p60.png",
+  "sha256": "fbd46ec129315d7c490e64f20c3c8fa6066121adb65906a26fe2bb575444239f",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 60 -l 60 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p61": {
+  "file": "sources/book5000/p61.png",
+  "sha256": "c5cbe74f038aa66c7e55fefe352953ce498b4925791ec25fed8aa3344604504e",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 61 -l 61 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p63": {
+  "file": "sources/book5000/p63.png",
+  "sha256": "d7dfc8093980df8bf9c3e0e6837e96dfc88ae335b05bbd986f0b6d77d7aeed25",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 63 -l 63 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
+ },
+ "book5000-p64": {
+  "file": "sources/book5000/p64.png",
+  "sha256": "c0737a2829a34078d057b13bc9e605becbc90a32fc8719dcee5c2dc66815e373",
+  "kind": "book-page",
+  "edition": "Anniversary",
+  "book": "5,000 Most-Used Shorthand Forms, Gregg Publishing 1931 (plates by W. K. Richmond)",
+  "render": "pdftoppm 200 dpi grayscale (page image not stored in the repo: regenerate with  pdftoppm -r 200 -gray -png -f 64 -l 64 5000musf.pdf)",
+  "px_to_canonical": 0.377,
+  "stored": false
  }
 }
