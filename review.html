@@ -42,10 +42,13 @@ function bar(n){FM=flagMap();const c={todo:0,approved:0,retraced:0,flagged:0};V.
    <div class="row"><span class="mut sm">Also show:</span>${tg('approved','✓ Approved')}${tg('retraced','✎ Retraced')}${tg('flagged','⚑ Flagged')}</div>
    <div class="row"><select onchange="scope=this.value;i=0;show()"><option value="all" ${scope=='all'?'selected':''}>Units + words</option><option value="units" ${scope=='units'?'selected':''}>Units</option><option value="words" ${scope=='words'?'selected':''}>Words</option></select><div class="sp"></div><button onclick="showFlags()">Flags (${c.flagged})</button><button onclick="showExport()">Export (${S.ev.length})</button></div>`}}
 function curStrokes(v){const t=[...S.ev].reverse().find(e=>e.ev=='trace'&&e.vid==v.vid);return t?t.trace.strokes:v.strokes}
+let inkVid=null;
 function show(){
   const q=Q();
   if(!q.length){const b=bar(0);A.innerHTML=b.html+`<h3>${b.todo?'Nothing here with these filters':'All shapes reviewed'}</h3><p class="mut">Use the toggles above to show approved, retraced or flagged shapes.</p>${exportUI()}`;return}
   if(i>=q.length)i=q.length-1;if(i<0)i=0;const {u,v}=q[i],B=bar(q.length),fl=FM[K(q[i])],cc=cat(q[i]);
+  /* ink belongs to one shape's retrace session: drop it on leaving that shape or the trace mode */
+  if(v.vid!==inkVid){inkVid=v.vid;mode='view'}if(mode=='view'){strokes=[];cur=null}
   A.innerHTML=B.html+`
    <div class="row"><span class="big">${u.label}</span><span class="mut">/${u.ipa.join('/, /')}/</span></div>
    <div class="row"><span class="chip">${u.kind}</span><span class="chip">${v.vid}</span><span class="chip">${cc=='todo'?v.status:cc}</span>
