@@ -14,18 +14,24 @@ function grid(){const s=cv.parentElement,c=document.createElement('div');c.class
   l.onchange=()=>{GR.size=+l.value;sv('gtgrid',GR);paint()};paint()}
 addEventListener('resize',()=>{if(cv&&document.body.contains(cv))paint()});
 /* ---------- almanac ---------- */
-const AL={kind:'all',sort:'weak',sel:new Set()};
+const AL={kind:'all',sort:'weak',sel:new Set(),hidden:false};
 const conf=(id,k)=>PF.get(P,id,k),weakness=id=>Math.min(conf(id,'r')||0,conf(id,'w')||0);
 const seen=()=>Object.keys(P.p||{}).filter(id=>I[id]);
-const shown_=()=>seen().filter(id=>AL.kind=='all'||I[id].kind==AL.kind).sort((a,b)=>AL.sort=='weak'?weakness(a)-weakness(b):I[a].name.localeCompare(I[b].name));
-function almanac(){const all=seen(),ids=shown_(),strong=all.filter(id=>weakness(id)>=.7).length,n=AL.sel.size;
+/* every shape in the app, in the order the course introduces them */
+const catalog=()=>[...new Set([...CAMPS.flatMap(c=>c.L.flatMap(l=>l.new)),...Object.keys(I)])].filter(id=>I[id]);
+const found=id=>!!(P.p&&P.p[id]),ofKind=id=>AL.kind=='all'||I[id].kind==AL.kind;
+const shown_=()=>seen().filter(ofKind).sort((a,b)=>AL.sort=='weak'?weakness(a)-weakness(b):I[a].name.localeCompare(I[b].name));
+function almanac(){const all=seen(),total=catalog().filter(ofKind),got=total.filter(found).length,
+  ids=!AL.hidden?shown_():AL.sort=='az'?total.sort((a,b)=>I[a].name.localeCompare(I[b].name)):[...shown_(),...total.filter(id=>!found(id))],strong=all.filter(id=>ofKind(id)&&weakness(id)>=.7).length,n=AL.sel.size;
   const bar=(id,k,t)=>{const v=conf(id,k);return`<span class="ab sm"><span class="mut">${t}</span><span class="bar"><i style="width:${(v||0)*100}%;background:${gcol(1-(v||0))}"></i></span><span>${v==null?'–':Math.round(v*100)+'%'}</span></span>`};
   const tab=(key,v,t)=>`<button class="${AL[key]==v?'p':''}" onclick="AL.${key}='${v}';almanac()">${t}</button>`;
   A.innerHTML=`<div class="row"><button onclick="map()">← Map</button><h1>Almanac</h1></div>
-  <p class="mut">${all.length} seen · ${strong} strong (read and write 70%+)</p>
+  <p class="mut">${got} of ${total.length} discovered · ${total.length-got} to go · ${strong} strong (read and write 70%+)</p>
+  <div class="bar"><i style="width:${total.length?got/total.length*100:0}%"></i></div>
+  <p><label class="sm"><input type="checkbox" ${AL.hidden?'checked':''} onchange="AL.hidden=this.checked;almanac()"> Show undiscovered</label></p>
   <div class="row">${tab('kind','all','All')}${tab('kind','sym','Units')}${tab('kind','word','Words')}<div class="sp"></div>${tab('sort','weak','Weakest')}${tab('sort','az','A–Z')}</div>
   <div class="row" style="margin:8px 0"><button onclick="AL.sel=new Set(shown_().sort((a,b)=>weakness(a)-weakness(b)).slice(0,10));almanac()">Select 10 weakest</button><button onclick="AL.sel.clear();almanac()" ${n?'':'disabled'}>Clear</button></div>
-  ${ids.map(id=>`<button class="les ${AL.sel.has(id)?'on':''}" aria-pressed="${AL.sel.has(id)}" onclick="tog('${id}')"><svg viewBox="0 0 600 320" width="90" height="48"><path d="${D(I[id])}" fill="none" stroke="var(--fg)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="min-width:64px">${I[id].name}${I[id].form=='short'?' <span class="mut sm">brief</span>':''}</b><span class="sp">${bar(id,'r','Read')}${bar(id,'w','Write')}</span></button>`).join('')||'<p class="mut">Nothing here yet. Finish a lesson first.</p>'}
+  ${ids.map(id=>!found(id)?`<div class="les lock"><svg viewBox="0 0 600 320" width="90" height="48"><path d="${D(I[id])=='M0 0'?'':D(I[id])}" fill="none" stroke="var(--mut)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="min-width:64px">${I[id].name}${I[id].form=='short'?' <span class="mut sm">brief</span>':''}</b><span class="sp mut sm">Not discovered</span></div>`:`<button class="les ${AL.sel.has(id)?'on':''}" aria-pressed="${AL.sel.has(id)}" onclick="tog('${id}')"><svg viewBox="0 0 600 320" width="90" height="48"><path d="${D(I[id])}" fill="none" stroke="var(--fg)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="min-width:64px">${I[id].name}${I[id].form=='short'?' <span class="mut sm">brief</span>':''}</b><span class="sp">${bar(id,'r','Read')}${bar(id,'w','Write')}</span></button>`).join('')||'<p class="mut">Nothing here yet. Finish a lesson first.</p>'}
   <div class="foot row"><span class="sm">${n} selected</span><div class="sp"></div>${[['R','Read'],['W','Write'],['RW','Both']].map(([m,t])=>`<button class="p" onclick="test('${m}')" ${n?'':'disabled'}>${t}</button>`).join('')}</div>`}
 function tog(id){const y=scrollY;AL.sel.has(id)?AL.sel.delete(id):AL.sel.add(id);almanac();scrollTo(0,y)}
 function test(m){const q=[...AL.sel].flatMap(id=>[...m].map(k=>({k,id})));run(mix(q),null)}
