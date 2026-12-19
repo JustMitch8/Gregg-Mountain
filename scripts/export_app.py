@@ -25,9 +25,9 @@ def conv(shape,source):
 out={}
 for u in load(f'{D}/units.jsonl'):
     for v in u['variants']:
-        if 'shape' in v:d,dt=conv(v['shape'],v['src']['source']);out[v['vid']]=dict(kind='unit',unit=u['id'],d=d,status=v['status'],**({'dots':dt} if dt else {}))
+        if 'shape' in v:d,dt=conv(v['shape'],v['src']['source']);out[v['vid']]=dict(kind='unit',unit=u['id'],label=u['label'],ipa=u.get('ipa',[]),intro=u.get('intro'),d=d,status=v['status'],**({'dots':dt} if dt else {}))
 for w in load(f'{D}/words.jsonl'):
-    if 'shape' in w:d,dt=conv(w['shape'],w['src']['source']);out[w['id']]=dict(kind='word',word=w['word'],form=w['form'],d=d,status=w['status'],**({'dots':dt} if dt else {}))
+    if 'shape' in w:d,dt=conv(w['shape'],w['src']['source']);out[w['id']]=dict(kind='word',word=w['word'],form=w['form'],units=w.get('units',[]),intro=w.get('intro'),d=d,status=w['status'],**({'dots':dt} if dt else {}))
 os.makedirs(f'{D}/export',exist_ok=True)
 json.dump(dict(version=1,built=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),frame='app-600x320',shapes=out),open(f'{D}/export/app-shapes.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print('exported',len(out),'shapes')
