@@ -1,5 +1,5 @@
 /* Handwriting scorer. strokes: arrays of [x,y] in the order written; target: points sampled along the model, in writing order.
-   Returns {sc 0-100, fault: null|'part'|'backwards'|'order'|'small'|'big'|'shape', dx, dy}. 60 or more passes. */
+   Returns {sc 0-100, fault: null|'dot'|'part'|'backwards'|'order'|'small'|'big'|'shape', dx, dy}. 60 or more passes. */
 (function(g){
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const box=p=>{const x=p.map(q=>q[0]),y=p.map(q=>q[1]),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y);return{cx:(a+b)/2,cy:(c+d)/2,size:Math.hypot(b-a,d-c)}};
@@ -13,7 +13,10 @@ function ordered(a,b,w=8){const n=a.length;let prev=Array(n+1).fill(null);prev[0
   for(let i=1;i<=n;i++){const row=Array(n+1).fill(null);for(let j=Math.max(1,i-w);j<=Math.min(n,i+w);j++){let best=null;for(const c of[prev[j-1],prev[j],row[j-1]])if(c&&(!best||c[0]<best[0]))best=c;if(best)row[j]=[best[0]+dist(a[i-1],b[j-1]),best[1]+1]}prev=row}
   return prev[n][0]/prev[n][1]}
 function score(strokes,target){
-  strokes=strokes.filter(s=>s.length);const all=strokes.flat();if(all.length<5)return null;
+  strokes=strokes.filter(s=>s.length);const all=strokes.flat();
+  if(target.length<3){ /* a dot: any small tap or short mark counts, wherever it lands */
+    if(!all.length)return null;const b=box(all);return b.size<=30?{sc:90,fault:null,dx:0,dy:0}:{sc:30,fault:'dot',dx:0,dy:0}}
+  if(all.length<5)return null;
   const u=[];for(const p of all)if(!u.length||dist(p,u[u.length-1])>3)u.push(p);
   const bt=box(target),bu=box(u),dx=bu.cx-bt.cx,dy=bu.cy-bt.cy,move=p=>[p[0]+dx,p[1]+dy],tt=target.map(move);
   /* dense copy of the ink, so fast strokes with few samples are not penalised */

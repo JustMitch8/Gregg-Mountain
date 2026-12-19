@@ -90,7 +90,7 @@ const gdark=()=>{const t=document.documentElement.dataset.theme;return t=='dark'
 const gcol=t=>`hsl(${Math.round(135-130*Math.max(0,Math.min(1,t)))},72%,${gdark()?62:42}%)`;
 const DOTS=it=>(OVR[it.id]||it).dots||[];
 /* pen-direction gradient: green at pen down, red at pen up, continuous across every stroke of the word (a dot written last keeps the value reached) */
-function drawGrad(g,d,o={}){g.innerHTML='';const NS='http://www.w3.org/2000/svg',m=document.getElementById('meas');m.setAttribute('d',d);const L=m.getTotalLength();if(!L)return;
+function drawGrad(g,d,o={}){g.innerHTML='';const NS='http://www.w3.org/2000/svg',m=document.getElementById('meas');m.setAttribute('d',d);const L=m.getTotalLength();
   const n=Math.max(12,Math.min(90,Math.round(L/5))),st=L/n,w=o.w||4,dt=Math.max(1.2,Math.min(3.5,L/200))/n;let prev=null;
   for(let i=0;i<=n;i++){const q=m.getPointAtLength(Math.min(L,i*st));
     if(prev&&Math.hypot(q.x-prev.x,q.y-prev.y)<st*2.2){const p=document.createElementNS(NS,'path');p.setAttribute('d',`M${prev.x} ${prev.y}L${q.x} ${q.y}`);p.setAttribute('fill','none');p.setAttribute('stroke',gcol((i-.5)/n));p.setAttribute('stroke-width',w);p.setAttribute('stroke-linecap','round');
@@ -187,7 +187,7 @@ addEventListener('resize',()=>{if(cv&&document.body.contains(cv))rs()});
 function score(it){const m=document.getElementById('meas');m.setAttribute('d',D(it));const len=m.getTotalLength(),tp=[];
   for(let k=0;k<=len;k+=4){const q=m.getPointAtLength(k);tp.push([q.x,q.y])}
   return Scorer.score(strokes.map(s=>s.map(p=>[p.x,p.y])),tp)}
-const FAULT={part:'Part of the shape is missing.',backwards:'You wrote it backwards. Start at the green end.',order:'The strokes were in the wrong order or direction.',small:'Too small. Length matters in Gregg.',big:'Too big. Length matters in Gregg.',shape:'The shape is off. Compare it with the model.'};
+const FAULT={dot:'This one is just a dot. Tap it once.',part:'Part of the shape is missing.',backwards:'You wrote it backwards. Start at the green end.',order:'The strokes were in the wrong order or direction.',small:'Too small. Length matters in Gregg.',big:'Too big. Length matters in Gregg.',shape:'The shape is off. Compare it with the model.'};
 function check(){const c=Q[qi],it=I[c.id],r=score(it);if(!r){document.getElementById('msg').innerHTML='<div class="tip">Draw something first, then tap Check.</div>';return}
   locked=1;const ok=r.sc>=60,st=r.sc>=80?3:r.sc>=60?2:r.sc>=40?1:0;upd(c.id,ok,hint);note(c.id,'w',{type:'recall',ok,q:(r.sc-40)/50,hint,ms:down-shown});
   gh.setAttribute('opacity',0);gv.setAttribute('opacity',0);s0.setAttribute('opacity',0);s1.setAttribute('opacity',0);gr.setAttribute('opacity',0);tg.setAttribute('opacity',.95);document.getElementById('gg').setAttribute('transform',`translate(${r.dx} ${r.dy})`);

@@ -63,8 +63,10 @@ function toFrame(d,dots=[]){const n=(d.match(/-?\d+(\.\d+)?/g)||[]).map(Number);
 const getJSON=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
 getJSON('data/export/app-shapes.json').then(dict=>{const found_={};
   for(const[key,s]of Object.entries(dict.shapes||{})){if(s.status!='reviewed'&&s.status!='corrected'||!s.d&&!(s.dots||[]).length)continue;
-    const id=ALIAS[key]||key,t=toFrame(s.d,s.dots);found_[id]={d:t.d||'M0 0',dots:t.dots,dv:''};
-    if(!I[id])I[id]={id,name:s.kind=='word'?s.word:(s.label||key),tk:s.units||[],snd:s.ipa&&s.ipa.length?'/'+s.ipa.join(' ')+'/':'',tip:'',kind:s.kind=='word'?'word':'sym',form:s.form||'full',d:t.d||'M0 0',dv:''};
+    const id=ALIAS[key]||key,t=toFrame(s.d,s.dots);const dd=t.d||(t.dots.length?'M300 170':'M0 0');found_[id]={d:dd,dots:t.dots,dv:''};
+    if(!I[id])I[id]={id,name:s.kind=='word'?s.word:(s.label||key),tk:s.units||[],snd:s.ipa&&s.ipa.length?'/'+s.ipa.join(' ')+'/':'',tip:'',kind:s.kind=='word'?'word':'sym',form:s.form||'full',d:dd,dv:''};
     Object.assign(I[id],{unit:s.unit,needs:s.units,intro:s.intro})}
+  /* -ing is a single dot at the end of a word; the dictionary has no trace for it yet */
+  if(!found_.ing&&!OVR.ing){found_.ing={d:'M300 170',dots:[[300,170,0]],dv:''};I.ing={id:'ing',name:'-ing',tk:[],snd:'/ɪŋ/',tip:'',kind:'sym',form:'full',d:'M300 170',dv:'',unit:'ing',needs:[],intro:{unit:1,para:3}}}
   OVR={...BUILTIN,...found_};
   if(A.querySelector('h1')?.textContent=='Almanac')almanac()});
