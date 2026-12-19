@@ -28,14 +28,20 @@ function almanac(){const all=seen(),total=catalog().filter(ofKind),got=total.fil
   A.innerHTML=`<div class="row"><button onclick="map()">← Map</button><h1>Almanac</h1></div>
   <p class="mut">${got} of ${total.length} discovered · ${total.length-got} to go · ${strong} strong (read and write 70%+)</p>
   <div class="bar"><i style="width:${total.length?got/total.length*100:0}%"></i></div>
+  <p><button class="p" style="width:100%" onclick="keepGoing()">Continue learning →</button></p>
   <p><label class="sm"><input type="checkbox" ${AL.hidden?'checked':''} onchange="AL.hidden=this.checked;almanac()"> Show undiscovered</label></p>
   <div class="row">${tab('kind','all','All')}${tab('kind','sym','Units')}${tab('kind','word','Words')}<div class="sp"></div>${tab('sort','weak','Weakest')}${tab('sort','az','A–Z')}</div>
   <div class="row" style="margin:8px 0"><button onclick="AL.sel=new Set(shown_().sort((a,b)=>weakness(a)-weakness(b)).slice(0,10));almanac()">Select 10 weakest</button><button onclick="AL.sel.clear();almanac()" ${n?'':'disabled'}>Clear</button></div>
-  ${ids.map(id=>!found(id)?`<button class="les" style="color:var(--mut)" ${D(I[id])=='M0 0'?'disabled':''} onclick="learn('${id}')"><svg viewBox="0 0 600 320" width="90" height="48"><path d="${D(I[id])=='M0 0'?'':D(I[id])}" fill="none" stroke="var(--mut)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="min-width:64px">${I[id].name}${I[id].form=='short'?' <span class="mut sm">brief</span>':''}</b><span class="sp mut sm">${D(I[id])=='M0 0'?'No shape yet':'Not discovered · tap to learn'}</span></button>`:`<button class="les ${AL.sel.has(id)?'on':''}" aria-pressed="${AL.sel.has(id)}" onclick="tog('${id}')"><svg viewBox="0 0 600 320" width="90" height="48"><path d="${D(I[id])}" fill="none" stroke="var(--fg)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="min-width:64px">${I[id].name}${I[id].form=='short'?' <span class="mut sm">brief</span>':''}</b><span class="sp">${bar(id,'r','Read')}${bar(id,'w','Write')}</span></button>`).join('')||'<p class="mut">Nothing here yet. Tick Show undiscovered and tap a shape to learn it.</p>'}
+  ${ids.map(id=>!found(id)?`<button class="les" style="color:var(--mut)" ${D(I[id])=='M0 0'?'disabled':''} onclick="learn('${id}')"><svg viewBox="0 0 600 320" width="90" height="48"><path d="${D(I[id])=='M0 0'?'':D(I[id])}" fill="none" stroke="var(--mut)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="min-width:64px">${I[id].name}${I[id].form=='short'?' <span class="mut sm">brief</span>':''}</b><span class="sp mut sm">${D(I[id])=='M0 0'?'No shape yet':'Not discovered · tap to learn'}</span></button>`:`<button class="les ${AL.sel.has(id)?'on':''}" aria-pressed="${AL.sel.has(id)}" onclick="tog('${id}')"><svg viewBox="0 0 600 320" width="90" height="48"><path d="${D(I[id])}" fill="none" stroke="var(--fg)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="min-width:64px">${I[id].name}${I[id].form=='short'?' <span class="mut sm">brief</span>':''}</b><span class="sp">${bar(id,'r','Read')}${bar(id,'w','Write')}</span></button>`).join('')||'<p class="mut">Nothing here yet. Tap Continue learning to start.</p>'}
   <div class="foot row"><span class="sm">${n} selected</span><div class="sp"></div>${[['R','Read'],['W','Write'],['RW','Both']].map(([m,t])=>`<button class="p" onclick="test('${m}')" ${n?'':'disabled'}>${t}</button>`).join('')}</div>`}
 function tog(id){const y=scrollY;AL.sel.has(id)?AL.sel.delete(id):AL.sel.add(id);almanac();scrollTo(0,y)}
 /* trace it, write it from memory, then read it */
 function learn(id){run(['L','W','R'].map(k=>({k,id})),null);se.al=true}
+/* everything teachable, in course order first and textbook order after */
+function planItems(){const course=CAMPS.flatMap(c=>c.L.flatMap(l=>l.new));
+  return catalog().filter(id=>D(I[id])!='M0 0').map(id=>{const x=I[id],c=course.indexOf(id),b=x.intro;
+    return{id,kind:x.kind,unit:x.unit||id,needs:x.needs||x.tk||[],order:c>=0&&x.kind=='sym'?c:1000+(b?b.unit*1000+(b.para||0):9e6)}})}
+function keepGoing(){const q=Plan.queue(Plan.next(P,planItems()));if(!q.length)return almanac();run(q,null);se.al='go'}
 function test(m){const q=[...AL.sel].flatMap(id=>[...m].map(k=>({k,id})));run(mix(q),null);se.al=true}
 /* ---------- backup ---------- */
 async function backup(){const name=`gregg-mountain-backup-${new Date().toISOString().slice(0,10)}.json`,
@@ -58,6 +64,7 @@ const getJSON=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=
 getJSON('data/export/app-shapes.json').then(dict=>{const found_={};
   for(const[key,s]of Object.entries(dict.shapes||{})){if(s.status!='reviewed'&&s.status!='corrected'||!s.d&&!(s.dots||[]).length)continue;
     const id=ALIAS[key]||key,t=toFrame(s.d,s.dots);found_[id]={d:t.d||'M0 0',dots:t.dots,dv:''};
-    if(!I[id])I[id]={id,name:s.kind=='word'?s.word:key,tk:[],snd:'',tip:'',kind:s.kind=='word'?'word':'sym',form:s.form||'full',d:t.d||'M0 0',dv:''}}
+    if(!I[id])I[id]={id,name:s.kind=='word'?s.word:(s.label||key),tk:s.units||[],snd:s.ipa&&s.ipa.length?'/'+s.ipa.join(' ')+'/':'',tip:'',kind:s.kind=='word'?'word':'sym',form:s.form||'full',d:t.d||'M0 0',dv:''};
+    Object.assign(I[id],{unit:s.unit,needs:s.units,intro:s.intro})}
   OVR={...BUILTIN,...found_};
   if(A.querySelector('h1')?.textContent=='Almanac')almanac()});

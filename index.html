@@ -34,7 +34,7 @@ a{color:var(--acc)}
 .les.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.ab{display:flex;gap:6px;align-items:center}.ab>span:first-child{width:38px}.ab>span:last-child{width:38px;text-align:right}.foot{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--bg);padding:10px 0}
 </style></head><body><div id="app"></div>
 <svg style="position:absolute;width:0;height:0"><path id="meas"/></svg>
-<script src="profile.js"></script>
+<script src="profile.js"></script><script src="score.js"></script><script src="plan.js"></script>
 <script>
 /* ---------- shape data ----------
  Draft shapes are built from the Anniversary manual's *descriptions*. Real plate-traced shapes (checked in Dictionary review)
@@ -84,7 +84,7 @@ const D=it=>(OVR[it.id]||it).d,mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[
 /* ---------- spaced repetition (Leitner boxes, 0–5) ---------- */
 const IV=[0,1,3,7,16,35].map(d=>d*864e5);
 function upd(id,ok,h){const r=P.i[id]||(P.i[id]={box:0,due:0});if(ok&&!h)r.box=Math.min(5,r.box+1);else if(!ok)r.box=Math.max(0,r.box-1);r.due=Date.now()+(r.box?IV[r.box]:36e5);save()}
-const learned=()=>Object.keys(P.i),dueIds=()=>learned().filter(x=>P.i[x].due<=Date.now()).sort((a,b)=>P.i[a].due-P.i[b].due);
+const learned=()=>Object.keys(P.i),dueList=()=>PF.due(P).filter(x=>I[x.id]),dueIds=()=>dueList().map(x=>x.id);
 const A=document.getElementById('app');
 const gdark=()=>{const t=document.documentElement.dataset.theme;return t=='dark'||(t!='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};
 const gcol=t=>`hsl(${Math.round(135-130*Math.max(0,Math.min(1,t)))},72%,${gdark()?62:42}%)`;
@@ -121,7 +121,7 @@ function map(){const nd=[[80,408],[255,380],[110,345],[245,310],[125,270],[235,2
   <polyline points="${nd.map(n=>n.join(',')).join(' ')} 200,105" fill="none" stroke="var(--mut)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
   ${nd.map((n,i)=>{const c=CAMPS[i],f=rd(c)&&dc(c)==rd(c);return`<g onclick="ex=${i};map()"><circle cx="${n[0]}" cy="${n[1]}" r="18" fill="${f?'var(--ok)':i==cur?'var(--acc)':'var(--bg)'}" stroke="var(--mut)"/><text x="${n[0]}" y="${n[1]+6}" text-anchor="middle" font-size="16" font-weight="700" fill="${f||i==cur?'var(--bg)':'var(--mut)'}">${i+1}</text></g>`}).join('')}
   <path d="M200 105V62" stroke="var(--fg)" stroke-width="3"/><path d="M200 62l24 8-24 8z" fill="var(--acc)"/></svg>
-  <button class="p les" onclick="review()" ${learned().length?'':'disabled'}><span class="sp">Daily review<br><span class="sm">${learned().length?dn+' due now · '+learned().length+' shapes learned':'Finish lesson 1 to unlock'}</span></span></button>
+  <button class="p les" onclick="review()" ${Object.keys(P.p||{}).length?'':'disabled'}><span class="sp">Daily review<br><span class="sm">${Object.keys(P.p||{}).length?dn+' fading · '+Object.keys(P.p).length+' shapes discovered':'Discover a shape to unlock'}</span></span></button>
   <button class="les" onclick="almanac()"><span class="sp">Almanac<br><span class="mut sm">Your shapes, strengths and targeted tests</span></span></button>
   ${CAMPS.map((c,ci)=>`<button class="les" onclick="ex=${ci==cur?-1:ci};map()"><span class="num">${ci+1}</span><span class="sp"><b>${c.t}</b><br><span class="mut sm">${c.u} · ${dc(c)}/${c.L.length} lessons · ${rd(c)} playable</span></span><span>${ci==cur?'▾':'▸'}</span></button>${ci==cur?c.L.map(lrow).join(''):''}`).join('')}
   <p class="mut sm">Lessons marked “shapes needed” open as soon as their shapes exist. <a href="review.html">Dictionary review</a> · <a href="#" onclick="P._all=1;save();map();return false">unlock all</a> · <a href="#" onclick="if(confirm('Reset all progress?')){P={i:{},d:{},p:{}};save();map()}return false">reset</a> · <a href="#" onclick="backup();return false">export backup</a> · <a href="#" onclick="restore();return false">restore</a></p>
@@ -134,8 +134,10 @@ function go(k){const l=LK(k);if(!open(k))return;const q=[],old=mix(learned().fil
   l.new.forEach(id=>q.push({k:'W',id,late:1}));
   if(l.rt){const ids=mix([...l.new,...old.filter(x=>I[x].kind=='word')]).slice(0,4);ids.forEach(id=>q.push({k:'TW',id}));mix(ids).forEach(id=>q.push({k:'TR',id}))}
   run(q,l)}
-function review(){const ids=dueIds().slice(0,10),extra=mix(learned().filter(x=>!ids.includes(x))).slice(0,Math.max(0,5-ids.length));
-  run(mix([...ids,...extra]).map(id=>({k:Math.random()<.5?'R':'W',id})),null)}
+function review(){const q=dueList().slice(0,10),have=new Set(q.map(x=>x.id));
+  /* top up a short session with the next weakest shapes */
+  const rest=Object.keys(P.p||{}).filter(id=>I[id]&&!have.has(id)).map(id=>({id,k:(PF.get(P,id,'r')||0)<(PF.get(P,id,'w')||0)?'r':'w'})).sort((a,b)=>PF.get(P,a.id,a.k)-PF.get(P,b.id,b.k));
+  run(mix([...q,...rest.slice(0,Math.max(0,5-q.length))]).map(x=>({id:x.id,k:x.k.toUpperCase()})),null)}
 function run(q,l){Q=q;qi=0;se={l,key:l&&l.key,img:{}};card()}
 const LBL={C:'Concept',L:'Learn · trace it',W:'Write it from memory',R:'Read it',TW:'Round trip · write',TR:'Round trip · read your own writing'};
 function card(){if(qi>=Q.length)return fin();const c=Q[qi],it=I[c.id];locked=0;hint=0;shown=Date.now();down=0;
@@ -182,19 +184,15 @@ function redraw(){cx.clearRect(0,0,cv.width,cv.height);strokes.forEach(s=>s.forE
 function undo(){if(!locked){strokes.pop();redraw()}}function clr(){if(!locked){strokes=[];redraw()}}
 addEventListener('resize',()=>{if(cv&&document.body.contains(cv))rs()});
 /* ---------- scoring ---------- */
-function score(it){const up=strokes.flat();if(up.length<5)return null;const m=document.getElementById('meas');m.setAttribute('d',D(it));const len=m.getTotalLength(),tp=[];
-  for(let k=0;k<len;k+=4){const q=m.getPointAtLength(k);tp.push([q.x,q.y])}
-  const u=[];let lx=-99,ly=-99;up.forEach(p=>{if(Math.hypot(p.x-lx,p.y-ly)>3){u.push([p.x,p.y]);lx=p.x;ly=p.y}});
-  const bb=a=>{const x=a.map(p=>p[0]),y=a.map(p=>p[1]);return[(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2]};
-  const bt=bb(tp),bu=bb(u),dx=bu[0]-bt[0],dy=bu[1]-bt[1],tt=tp.map(p=>[p[0]+dx,p[1]+dy]);
-  const nd=(p,a)=>{let b=1e9;for(const q of a){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<b)b=d}return b};
-  const d1=tt.reduce((s,p)=>s+nd(p,u),0)/tt.length,d2=u.reduce((s,p)=>s+nd(p,tt),0)/u.length;
-  return{sc:Math.round(100*Math.max(0,1-((d1+d2)/2)/26)),dx,dy}}
+function score(it){const m=document.getElementById('meas');m.setAttribute('d',D(it));const len=m.getTotalLength(),tp=[];
+  for(let k=0;k<=len;k+=4){const q=m.getPointAtLength(k);tp.push([q.x,q.y])}
+  return Scorer.score(strokes.map(s=>s.map(p=>[p.x,p.y])),tp)}
+const FAULT={part:'Part of the shape is missing.',backwards:'You wrote it backwards. Start at the green end.',order:'The strokes were in the wrong order or direction.',small:'Too small. Length matters in Gregg.',big:'Too big. Length matters in Gregg.',shape:'The shape is off. Compare it with the model.'};
 function check(){const c=Q[qi],it=I[c.id],r=score(it);if(!r){document.getElementById('msg').innerHTML='<div class="tip">Draw something first, then tap Check.</div>';return}
   locked=1;const ok=r.sc>=60,st=r.sc>=80?3:r.sc>=60?2:r.sc>=40?1:0;upd(c.id,ok,hint);note(c.id,'w',{type:'recall',ok,q:(r.sc-40)/50,hint,ms:down-shown});
   gh.setAttribute('opacity',0);gv.setAttribute('opacity',0);s0.setAttribute('opacity',0);s1.setAttribute('opacity',0);gr.setAttribute('opacity',0);tg.setAttribute('opacity',.95);document.getElementById('gg').setAttribute('transform',`translate(${r.dx} ${r.dy})`);
   if(!ok&&!c.retry)Q.push({...c,retry:1});
-  document.getElementById('msg').innerHTML=`<div class="tip"><span class="stars">${'★'.repeat(st)}<span style="opacity:.25">${'★'.repeat(3-st)}</span></span> <b>${r.sc}%</b><br>${ok?(hint?'Good. Hints were used, so this one will come back sooner.':'Locked in. It will return later for recall.'):'Not yet. You’ll see this one again shortly.'}<br><span class="mut sm">The model runs green (pen down) to red (pen up), shifted to sit on your ink.</span></div>`;
+  document.getElementById('msg').innerHTML=`<div class="tip"><span class="stars">${'★'.repeat(st)}<span style="opacity:.25">${'★'.repeat(3-st)}</span></span> <b>${r.sc}%</b><br>${r.fault?FAULT[r.fault]+'<br>':''}${ok?(hint?'Good. Hints were used, so this one will come back sooner.':'Locked in. It will return later for recall.'):'Not yet. You’ll see this one again shortly.'}<br><span class="mut sm">The model runs green (pen down) to red (pen up), shifted to sit on your ink.</span></div>`;
   document.getElementById('ctl').innerHTML='<div class="sp"></div><button class="p" onclick="adv()">Next →</button>'}
 function twDone(){const c=Q[qi];if(strokes.flat().length<5){document.getElementById('msg').innerHTML='<div class="tip">Write the word first.</div>';return}se.img[c.id]=cv.toDataURL();const r=score(I[c.id]);if(r)note(c.id,'w',{type:'recall',ok:r.sc>=60,q:(r.sc-40)/50,ms:down-shown});adv()}
 function pick(b,o){const c=Q[qi];if(locked)return;locked=1;const ok=o==c.id;if(c.k=='R')upd(c.id,ok,0);note(c.id,'r',{type:'recall',ok,ms:Date.now()-shown,weight:c.k=='TR'?.6:1});
@@ -206,6 +204,6 @@ function pick(b,o){const c=Q[qi];if(locked)return;locked=1;const ok=o==c.id;if(c
 const pct=(id,k)=>{const v=PF.get(P,id,k);return v==null?'–':Math.round(v*100)+'%'};
 const home=()=>se.al?almanac():map();
 function fin(){if(se.key){P.d[se.key]=1;save()}const ids=[...new Set(Q.map(c=>c.id))];
-  A.innerHTML=`<h1>Session complete 🏔️</h1><p class="mut">Shapes you worked on:</p><div class="row">${ids.map(x=>`<div class="tip" style="text-align:center;min-width:90px"><div class="big">${I[x].name}</div><span class="mut sm">read ${pct(x,'r')} · write ${pct(x,'w')}</span></div>`).join('')}</div><button class="p" onclick="home()">${se.al?'Back to the almanac':'Back to the mountain'} →</button>`}
+  A.innerHTML=`<h1>Session complete 🏔️</h1><p class="mut">Shapes you worked on:</p><div class="row">${ids.map(x=>`<div class="tip" style="text-align:center;min-width:90px"><div class="big">${I[x].name}</div><span class="mut sm">read ${pct(x,'r')} · write ${pct(x,'w')}</span></div>`).join('')}</div>${se.al=='go'?'<button class="p" onclick="keepGoing()">Continue learning →</button> ':''}<button class="${se.al=='go'?'':'p'}" onclick="home()">${se.al?'Back to the almanac':'Back to the mountain'} →</button>`}
 map();
 </script><script src="extras.js"></script></body></html>

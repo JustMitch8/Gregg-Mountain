@@ -25,3 +25,6 @@ function migrate(P){if(P.p)return;P.p={};const IV=[0,1,3,7,16,35],S=[.15,.3,.45,
   for(const id in P.i||{}){const{box,due}=P.i[id],t=due-(box?IV[box]*DAY:36e5),x={s:S[box],h:Math.max(1,IV[box]),t,n:0};P.p[id]={r:{...x},w:{...x}}}}
 g.PF={get,rec,migrate};
 })(typeof window!='undefined'?window:globalThis);
+/* what daily review should ask: each seen shape's weaker skill, if it has faded below the target and was not just practised */
+PF.due=(P,now=Date.now(),target=.7)=>Object.keys(P.p||{}).map(id=>{const v=k=>PF.get(P,id,k,now)||0,k=v('r')<v('w')?'r':'w',last=Math.max(...Object.values(P.p[id]).map(x=>x.t));
+  return{id,k,p:v(k),age:now-last}}).filter(x=>x.p<target&&x.age>=36e5).sort((a,b)=>a.p-b.p);
