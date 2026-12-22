@@ -1,0 +1,3 @@
+Add Grascii import tooling, unit map and comparison report
+
+Imports grascii/gregg-anniversary-words (17,766 forms) as data/grascii/anniversary.jsonl, maps Grascii tokens to our units, and reports where our draft unit sequences differ. Nothing existing is changed.
