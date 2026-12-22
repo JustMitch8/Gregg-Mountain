@@ -1,0 +1,148 @@
+{
+ "about": "Maps Grascii tokens (as used in grascii/gregg-anniversary-words, 'grascii_normalized') to our unit ids. Grascii describes the outline as drawn (shape level); our older unit sequences were partly phonetic, so prefer Grascii when they disagree.",
+ "tokens": {
+  "K": {
+   "unit": "k"
+  },
+  "G": {
+   "unit": "g"
+  },
+  "R": {
+   "unit": "r"
+  },
+  "L": {
+   "unit": "l"
+  },
+  "N": {
+   "unit": "n"
+  },
+  "M": {
+   "unit": "m"
+  },
+  "T": {
+   "unit": "t"
+  },
+  "D": {
+   "unit": "d"
+  },
+  "TH": {
+   "unit": "th"
+  },
+  "P": {
+   "unit": "p"
+  },
+  "B": {
+   "unit": "b"
+  },
+  "F": {
+   "unit": "f"
+  },
+  "V": {
+   "unit": "v"
+  },
+  "CH": {
+   "unit": "ch"
+  },
+  "J": {
+   "unit": "j"
+  },
+  "S": {
+   "unit": "s"
+  },
+  "SH": {
+   "unit": "sh"
+  },
+  "NG": {
+   "unit": "ng"
+  },
+  "NK": {
+   "unit": "nk"
+  },
+  "A": {
+   "unit": "a"
+  },
+  "E": {
+   "unit": "e"
+  },
+  "O": {
+   "unit": "o"
+  },
+  "U": {
+   "unit": "oo"
+  },
+  "EU": {
+   "unit": "diph-u"
+  },
+  "AU": {
+   "unit": "diph-ow"
+  },
+  "OE": {
+   "unit": "diph-oi"
+  },
+  "I": {
+   "unit": "diph-i"
+  },
+  "NT": {
+   "unit": "ent-end"
+  },
+  "TN": {
+   "unit": "ten-den"
+  },
+  "TM": {
+   "unit": "tem-dem"
+  },
+  "MT": {
+   "unit": "emt-emd"
+  },
+  "PNT": {
+   "unit": "jent-pent"
+  },
+  "DF": {
+   "unit": "def-tive"
+  },
+  "'": {
+   "unit": "h"
+  }
+ },
+ "missing_units": {
+  "TD": {
+   "proposed_unit": "ted-ded",
+   "note": "ted, ded, det as one long stroke (para 26)"
+  },
+  "MN": {
+   "proposed_unit": "men-mem",
+   "note": "men, mem and min/mun as one long stroke (para 27)"
+  },
+  "LD": {
+   "proposed_unit": "ld",
+   "note": "l with a swinging upward finish (para 136)"
+  },
+  "SS": {
+   "proposed_unit": "ss",
+   "note": "the ses sign: two s signs blended (para 52)"
+  },
+  "X": {
+   "proposed_unit": "x",
+   "note": "x as a slanted s (para 57)"
+  },
+  "XS": {
+   "proposed_unit": "xs",
+   "note": "xes (para 57)"
+  },
+  "A&E": {
+   "proposed_unit": "diph-i-vowel",
+   "note": "large circle with a small circle inside: a vowel after diphthong i (para 119/120)"
+  },
+  "A&'": {
+   "proposed_unit": "ah",
+   "note": "a circle with the h dot attached (Grascii A&')"
+  }
+ },
+ "symbols": {
+  "^": "between tokens: the two forms are disjoined; at the end of a form: the form lies above the line",
+  "'": "a dot: h before a word (first token) or the -ing / thing dot (last token)",
+  "-": "separator in the normalized dataset"
+ },
+ "dropped_by_normalization": "Annotations are removed from grascii_normalized: reversed (~) and looped (|) circles, left/right s ( ) , over/under th, o/oo on its side, long/medium vowel marks, obscure consonants, w. Those are exactly the variant choices our rules have to predict; the raw annotated dictionaries (github.com/grascii/dictionaries) or Hal Platt's GST dictionary carry some of them.",
+ "not_distinguished": "Grascii cannot tell smooth from sharp joinings, and the dataset has no stroke order, unit boundaries or pen paths."
+}

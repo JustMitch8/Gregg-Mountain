@@ -1,0 +1,80 @@
+{"id": "drama:full", "ours": ["d", "r", "a", "m"], "grascii": "D-R-A-M-A", "proposed_units": ["d", "r", "a", "m", "a"], "reason": "same consonants, vowels differ"}
+{"id": "merry:full", "ours": ["m", "a", "r", "e"], "grascii": "M-E-R-E", "proposed_units": ["m", "e", "r", "e"], "reason": "same consonants, vowels differ"}
+{"id": "error:full", "ours": ["a", "r", "r"], "grascii": "E-R-R", "proposed_units": ["e", "r", "r"], "reason": "same consonants, vowels differ"}
+{"id": "data:full", "ours": ["d", "a", "t"], "grascii": "D-A-T-A", "proposed_units": ["d", "a", "t", "a"], "reason": "same consonants, vowels differ"}
+{"id": "enemy:full", "ours": ["e", "n", "m", "e"], "grascii": "E-N-E-M-E", "proposed_units": ["e", "n", "e", "m", "e"], "reason": "same consonants, vowels differ"}
+{"id": "dead:full", "ours": ["d", "e", "d"], "grascii": "TD", "proposed_units": ["?ted-ded"], "reason": "Grascii uses a unit we lack (?ted-ded)"}
+{"id": "debt:full", "ours": ["d", "e", "t"], "grascii": "TD", "proposed_units": ["?ted-ded"], "reason": "Grascii uses a unit we lack (?ted-ded)"}
+{"id": "detail:full", "ours": ["d", "e", "t", "a", "l"], "grascii": "TD-A-L", "proposed_units": ["?ted-ded", "a", "l"], "reason": "Grascii uses a unit we lack (?ted-ded)"}
+{"id": "hated:full", "ours": ["h", "a", "t", "e", "d"], "grascii": "'-A-TD", "proposed_units": ["h", "a", "?ted-ded"], "reason": "Grascii uses a unit we lack (?ted-ded)"}
+{"id": "headed:full", "ours": ["h", "e", "d", "e", "d"], "grascii": "'-E-TD", "proposed_units": ["h", "e", "?ted-ded"], "reason": "Grascii uses a unit we lack (?ted-ded)"}
+{"id": "limited:full", "ours": ["l", "e", "m", "e", "t", "e", "d"], "grascii": "L-E-M-E-TD", "proposed_units": ["l", "e", "m", "e", "?ted-ded"], "reason": "Grascii uses a unit we lack (?ted-ded)"}
+{"id": "needed:full", "ours": ["n", "e", "d", "e", "d"], "grascii": "N-E-TD", "proposed_units": ["n", "e", "?ted-ded"], "reason": "Grascii uses a unit we lack (?ted-ded)"}
+{"id": "today:full", "ours": ["t", "d", "a"], "grascii": "TD-A", "proposed_units": ["?ted-ded", "a"], "reason": "Grascii uses a unit we lack (?ted-ded)"}
+{"id": "eliminate:full", "ours": ["e", "l", "e", "m", "e", "n", "a", "t"], "grascii": "E-L-E-MN-A-T", "proposed_units": ["e", "l", "e", "?men-mem", "a", "t"], "reason": "Grascii uses a unit we lack (?men-mem)"}
+{"id": "many:full", "ours": ["m", "e", "n", "e"], "grascii": "MN-E", "proposed_units": ["?men-mem", "e"], "reason": "Grascii uses a unit we lack (?men-mem)"}
+{"id": "memory:full", "ours": ["m", "e", "m", "r", "e"], "grascii": "MN-R-E", "proposed_units": ["?men-mem", "r", "e"], "reason": "Grascii uses a unit we lack (?men-mem)"}
+{"id": "men:full", "ours": ["m", "e", "n"], "grascii": "MN", "proposed_units": ["?men-mem"], "reason": "Grascii uses a unit we lack (?men-mem)"}
+{"id": "mental:full", "ours": ["m", "e", "n", "t", "l"], "grascii": "MN-T-L", "proposed_units": ["?men-mem", "t", "l"], "reason": "Grascii uses a unit we lack (?men-mem)"}
+{"id": "minimum:full", "ours": ["m", "e", "n", "e", "m", "m"], "grascii": "MN-E-MN", "proposed_units": ["?men-mem", "e", "?men-mem"], "reason": "Grascii uses a unit we lack (?men-mem)"}
+{"id": "minute:full", "ours": ["m", "e", "n", "e", "t"], "grascii": "MN-E-T", "proposed_units": ["?men-mem", "e", "t"], "reason": "Grascii uses a unit we lack (?men-mem)"}
+{"id": "money:full", "ours": ["m", "n", "e"], "grascii": "MN-E", "proposed_units": ["?men-mem", "e"], "reason": "Grascii uses a unit we lack (?men-mem)"}
+{"id": "month:full", "ours": ["m", "n", "th"], "grascii": "MN-TH", "proposed_units": ["?men-mem", "th"], "reason": "Grascii uses a unit we lack (?men-mem)"}
+{"id": "remain:full", "ours": ["r", "e", "m", "a", "n"], "grascii": "R-E-MN", "proposed_units": ["r", "e", "?men-mem"], "reason": "Grascii uses a unit we lack (?men-mem)"}
+{"id": "everything:full", "ours": null, "grascii": "E-V-'", "proposed_units": ["e", "v", "ing"], "reason": "we have no units yet"}
+{"id": "fix:full", "ours": ["f", "e", "s"], "grascii": "F-E-X", "proposed_units": ["f", "e", "?x"], "reason": "Grascii uses a unit we lack (?x)"}
+{"id": "national:full", "ours": ["n", "a", "sh", "n", "l"], "grascii": "N-A-SH-L", "proposed_units": ["n", "a", "sh", "l"], "reason": "consonants differ"}
+{"id": "art:full", "ours": ["a", "r", "t"], "grascii": "A-T", "proposed_units": ["a", "t"], "reason": "consonants differ"}
+{"id": "better:full", "ours": ["b", "e", "t", "r"], "grascii": "B-T-E", "proposed_units": ["b", "t", "e"], "reason": "consonants differ"}
+{"id": "start:full", "ours": ["s", "t", "a", "r", "t"], "grascii": "S-T-A-T", "proposed_units": ["s", "t", "a", "t"], "reason": "consonants differ"}
+{"id": "hurt:full", "ours": ["h", "e", "r", "t"], "grascii": "'-E-T", "proposed_units": ["h", "e", "t"], "reason": "consonants differ"}
+{"id": "early:full", "ours": ["e", "r", "l", "e"], "grascii": "E-R-E", "proposed_units": ["e", "r", "e"], "reason": "consonants differ"}
+{"id": "family:full", "ours": ["f", "a", "m", "l", "e"], "grascii": "F-A-M-A", "proposed_units": ["f", "a", "m", "a"], "reason": "consonants differ"}
+{"id": "compel:full", "ours": ["k", "p", "e", "l"], "grascii": "K-P-L", "proposed_units": ["k", "p", "l"], "reason": "same consonants, vowels differ"}
+{"id": "account:full", "ours": ["k", "t"], "grascii": "A-K-T", "proposed_units": ["a", "k", "t"], "reason": "same consonants, vowels differ"}
+{"id": "generally:full", "ours": ["j", "e", "n", "r", "l", "e"], "grascii": "J-E-N-E", "proposed_units": ["j", "e", "n", "e"], "reason": "consonants differ"}
+{"id": "common:full", "ours": ["k", "m", "n"], "grascii": "K-MN", "proposed_units": ["k", "?men-mem"], "reason": "Grascii uses a unit we lack (?men-mem)"}
+{"id": "quick:full", "ours": ["k", "mark-dash", "e", "k"], "grascii": "K-E-K", "proposed_units": ["k", "e", "k"], "reason": "same consonants, vowels differ"}
+{"id": "engine:full", "ours": ["n", "j", "e", "n"], "grascii": "N-J-N", "proposed_units": ["n", "j", "n"], "reason": "same consonants, vowels differ"}
+{"id": "impossible:full", "ours": ["m", "p", "o", "s", "b"], "grascii": "M-P-O-S", "proposed_units": ["m", "p", "o", "s"], "reason": "consonants differ"}
+{"id": "things:full", "ours": ["th", "ing", "s"], "grascii": "TH-^-S", "proposed_units": ["th", "s"], "reason": "consonants differ"}
+{"id": "unnecessary:full", "ours": ["n", "n", "e", "s", "s", "a", "r", "e"], "grascii": "U-N-E-SS", "proposed_units": ["oo", "n", "e", "?ss"], "reason": "Grascii uses a unit we lack (?ss)"}
+{"id": "life:full", "ours": ["l", "diph-i", "f"], "grascii": "L-A-F", "proposed_units": ["l", "a", "f"], "reason": "same consonants, vowels differ"}
+{"id": "highly:full", "ours": ["h", "diph-i", "l", "e"], "grascii": "'-A&E", "proposed_units": ["h", "?diph-i-vowel"], "reason": "Grascii uses a unit we lack (?diph-i-vowel)"}
+{"id": "poet:full", "ours": ["p", "o", "e", "t"], "grascii": "P-OE-T", "proposed_units": ["p", "diph-oi", "t"], "reason": "same consonants, vowels differ"}
+{"id": "prior:full", "ours": ["p", "r", "diph-i", "r"], "grascii": "P-R-A&E-R", "proposed_units": ["p", "r", "?diph-i-vowel", "r"], "reason": "Grascii uses a unit we lack (?diph-i-vowel)"}
+{"id": "idea:full", "ours": ["diph-i", "d", "e"], "grascii": "A-D-E", "proposed_units": ["a", "d", "e"], "reason": "same consonants, vowels differ"}
+{"id": "announce:full", "ours": ["n", "n", "s"], "grascii": "A-N-N-S", "proposed_units": ["a", "n", "n", "s"], "reason": "same consonants, vowels differ"}
+{"id": "assume:full", "ours": ["s", "oo", "m"], "grascii": "A-S-M", "proposed_units": ["a", "s", "m"], "reason": "same consonants, vowels differ"}
+{"id": "statement:full", "ours": ["s", "t", "a", "t", "m"], "grascii": "S-T-M", "proposed_units": ["s", "t", "m"], "reason": "consonants differ"}
+{"id": "produce:full", "ours": ["p", "r", "d", "oo", "s"], "grascii": "P-R-O-D-U-S", "proposed_units": ["p", "r", "o", "d", "oo", "s"], "reason": "same consonants, vowels differ"}
+{"id": "old:full", "ours": ["o", "l", "d"], "grascii": "O-LD", "proposed_units": ["o", "?ld"], "reason": "Grascii uses a unit we lack (?ld)"}
+{"id": "sunday:full", "ours": ["s", "ent-end", "a"], "grascii": "S-N", "proposed_units": ["s", "n"], "reason": "consonants differ"}
+{"id": "january:full", "ours": ["j", "a", "n", "diph-u", "a", "r", "e"], "grascii": "J-A-N", "proposed_units": ["j", "a", "n"], "reason": "consonants differ"}
+{"id": "beside:full", "ours": ["b", "s", "diph-i", "d"], "grascii": "B-S-I", "proposed_units": ["b", "s", "diph-i"], "reason": "consonants differ"}
+{"id": "discover:full", "ours": ["d", "s", "k", "oo", "v", "r"], "grascii": "D-S-K-V", "proposed_units": ["d", "s", "k", "v"], "reason": "consonants differ"}
+{"id": "decision:full", "ours": ["d", "s", "e", "sh", "n"], "grascii": "D-S-E-SH", "proposed_units": ["d", "s", "e", "sh"], "reason": "consonants differ"}
+{"id": "misery:full", "ours": ["m", "e", "s", "r", "e"], "grascii": "M-S-E-R-E", "proposed_units": ["m", "s", "e", "r", "e"], "reason": "same consonants, vowels differ"}
+{"id": "attend:full", "ours": ["ten-den", "d"], "grascii": "A-TN-D", "proposed_units": ["a", "ten-den", "d"], "reason": "same consonants, vowels differ"}
+{"id": "attempt:full", "ours": ["tem-dem", "t"], "grascii": "A-TM-T", "proposed_units": ["a", "tem-dem", "t"], "reason": "same consonants, vowels differ"}
+{"id": "evidence:full", "ours": ["e", "v", "e", "ten-den", "s"], "grascii": "E-V-TN-S", "proposed_units": ["e", "v", "ten-den", "s"], "reason": "same consonants, vowels differ"}
+{"id": "search:full", "ours": ["s", "e", "r", "ch"], "grascii": "S-E-CH", "proposed_units": ["s", "e", "ch"], "reason": "consonants differ"}
+{"id": "large:full", "ours": ["l", "a", "r", "j"], "grascii": "L-A-J", "proposed_units": ["l", "a", "j"], "reason": "consonants differ"}
+{"id": "certain:full", "ours": ["s", "e", "r", "ten-den"], "grascii": "S-E-TN", "proposed_units": ["s", "e", "ten-den"], "reason": "consonants differ"}
+{"id": "north:full", "ours": ["n", "o", "r", "th"], "grascii": "N-O-TH", "proposed_units": ["n", "o", "th"], "reason": "consonants differ"}
+{"id": "mother:full", "ours": ["m", "th"], "grascii": "M-U-TH", "proposed_units": ["m", "oo", "th"], "reason": "same consonants, vowels differ"}
+{"id": "foreign:full", "ours": ["f", "e", "n"], "grascii": "F-N", "proposed_units": ["f", "n"], "reason": "same consonants, vowels differ"}
+{"id": "thankful:full", "ours": ["th", "a", "nk", "f"], "grascii": "TH-^-F", "proposed_units": ["th", "f"], "reason": "consonants differ"}
+{"id": "furnish:full", "ours": ["f", "n", "e", "sh"], "grascii": "F-N-SH", "proposed_units": ["f", "n", "sh"], "reason": "same consonants, vowels differ"}
+{"id": "notify:full", "ours": ["n", "o", "t", "f"], "grascii": "N-O-DF", "proposed_units": ["n", "o", "def-tive"], "reason": "consonants differ"}
+{"id": "himself:full", "ours": null, "grascii": "'-E-M-S", "proposed_units": ["h", "e", "m", "s"], "reason": "we have no units yet"}
+{"id": "ourselves:full", "ours": null, "grascii": "R-SS", "proposed_units": ["r", "?ss"], "reason": "we have no units yet"}
+{"id": "insist:full", "ours": ["n", "s", "e", "s"], "grascii": "N-SS", "proposed_units": ["n", "?ss"], "reason": "Grascii uses a unit we lack (?ss)"}
+{"id": "adopt:full", "ours": ["d", "o", "p"], "grascii": "A-D-P", "proposed_units": ["a", "d", "p"], "reason": "same consonants, vowels differ"}
+{"id": "abuse:full", "ours": null, "grascii": "A-B-EU", "proposed_units": ["a", "b", "diph-u"], "reason": "we have no units yet"}
+{"id": "amount:full", "ours": null, "grascii": "A-MN-T", "proposed_units": ["a", "?men-mem", "t"], "reason": "we have no units yet"}
+{"id": "anxious:full", "ours": null, "grascii": "A-NK", "proposed_units": ["a", "nk"], "reason": "we have no units yet"}
+{"id": "accident:full", "ours": null, "grascii": "A-K-S", "proposed_units": ["a", "k", "s"], "reason": "we have no units yet"}
+{"id": "admission:full", "ours": null, "grascii": "A-M-SH", "proposed_units": ["a", "m", "sh"], "reason": "we have no units yet"}
+{"id": "everybody:full", "ours": null, "grascii": "E-V-B-O", "proposed_units": ["e", "v", "b", "o"], "reason": "we have no units yet"}
+{"id": "meanwhile:full", "ours": null, "grascii": "MN-I", "proposed_units": ["?men-mem", "diph-i"], "reason": "we have no units yet"}
