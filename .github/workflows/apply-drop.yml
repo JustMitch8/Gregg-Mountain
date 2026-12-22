@@ -1,0 +1,35 @@
+name: Apply drop
+# Upload zips (and a matching .txt commit message) into the drop/ folder; this workflow files everything where it belongs.
+on:
+  push:
+    branches: [main]
+    paths: ['drop/**']
+  workflow_dispatch:
+# same group as the dictionary build, so the two never write to the repository at the same time
+concurrency: {group: dictionary-build, cancel-in-progress: false}
+permissions:
+  contents: write
+  actions: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Apply drop
+        env:
+          UPLOADER_NAME: ${{ github.event.head_commit.author.name || github.actor }}
+          UPLOADER_EMAIL: ${{ github.event.head_commit.author.email || format('{0}@users.noreply.github.com', github.actor) }}
+        run: python scripts/apply_drop.py
+      - name: Start the dictionary build
+        if: always() && hashFiles('drop-dispatch.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(cat drop-dispatch.txt)" = "yes" ]; then
+            # commits pushed with the workflow token do not trigger other workflows, so start the build explicitly
+            WF=$(python -c "import json;print(json.load(open('scripts/drop-config.json')).get('dispatch_workflow',''))")
+            [ -n "$WF" ] && gh workflow run "$WF" --ref "${{ github.ref_name }}" || true
+          fi
