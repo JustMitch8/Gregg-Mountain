@@ -1,0 +1,13 @@
+{
+  "_about": "Rules for scripts/apply_drop.py. Drops cannot change this file or apply_drop.py: edit them in the GitHub web editor.",
+  "allow_prefixes": ["scripts/", "data/", "tests/"],
+  "allow_root_globs": ["*.html", "*.js", "*.css", "*.py", "*.md", "*.json", "*.txt"],
+  "never": [".git/**", ".github/**", "drop/**", "scripts/apply_drop.py", "scripts/drop-config.json"],
+  "no_overwrite": ["data/events.jsonl", "data/words.jsonl", "data/units.jsonl", "data/export/**", "data/sources/**", "data/inbox/processed/**"],
+  "max_file_mb": 50,
+  "max_total_mb": 150,
+  "require_message": true,
+  "gate": {"enabled": true, "commands": [["python", "scripts/build.py"], ["python", "scripts/validate.py"]], "timeout_s": 300},
+  "dispatch_workflow": "build-dictionary.yml",
+  "dispatch_when_touching": ["data/", "scripts/"]
+}
