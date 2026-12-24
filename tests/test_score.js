@@ -1,0 +1,16 @@
+require('../score.js');const S=globalThis.Scorer.score,assert=require('assert');
+const line=(a,b,n=30)=>Array.from({length:n+1},(_,i)=>[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);
+const arch=(s=1)=>Array.from({length:41},(_,i)=>[200+i*4*s,190-Math.sin(Math.PI*i/40)*40*s]);
+const loop=(x,y,r)=>Array.from({length:31},(_,i)=>{const a=Math.PI/2-i/30*2*Math.PI;return[x+r*Math.cos(a),y-r+r*Math.sin(a)]});
+const flat=line([200,190],[350,190],40),extra=[...line([200,190],[275,190]),...loop(275,190,12),...line([275,190],[350,190])];
+assert(S([flat],flat).sc>=90,'exact');
+assert(S([arch(1.25)],arch()).sc>=60,'25% big passes');
+assert(S([arch(.8)],arch()).sc>=60,'20% small passes');
+assert.equal(S([arch(.5)],arch()).fault,'small');
+assert.equal(S([extra],flat).fault,'loop');
+assert(S([extra],extra).sc>=90,'wanted loop');
+assert(S([loop(300,190,30)],loop(300,190,30)).sc>=90,'circle');
+assert.equal(S([flat],flat,[[275,215]]).fault,'nodot');
+assert(S([flat,[[275,215],[276,216]]],flat,[[275,215]]).sc>=90,'dot ok');
+assert.equal(S([flat,[[275,215],[276,216]]],flat).fault,'extradot');
+console.log('scoring ok');

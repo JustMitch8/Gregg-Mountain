@@ -85,7 +85,7 @@ function controls(v){const c=document.getElementById('ctl');
 function go(d){i+=d;show()}
 function ev(o){const {u,v}=Q()[i];return Object.assign({ev:'status',schema:1,entity:u.entity||'unit',id:u.id,vid:v.vid,by:'human:'+(S.by||'annotator'),at:new Date().toISOString()},o)}
 function nameCheck(){if(!S.by){const n=prompt('Your name or initials (stored with each annotation):','');S.by=(n||'annotator').trim()||'annotator';save()}}
-function approve(){nameCheck();const {v}=Q()[i];S.ev.push(ev({status:'reviewed'}));S.done[v.vid]='reviewed';save();show()}
+function approve(){const {v}=Q()[i];if(!curStrokes(v).length){alert('Nothing to approve yet. Tap Retrace and draw it first.');return}nameCheck();S.ev.push(ev({status:'reviewed'}));S.done[v.vid]='reviewed';save();show()}
 function flag(){nameCheck();const n=prompt('What is wrong?','');if(n===null)return;const {v}=Q()[i];S.ev.push(ev({ev:'flag',note:n}));S.done[v.vid]='flagged';save();show()}
 function saveTrace(){nameCheck();if(!strokes.length)return;const {u,v}=Q()[i],[X0,Y0]=v.src.bbox,cs=v.src.crop_scale,st=document.getElementById('st').getBoundingClientRect();
   const out=strokes.map(s=>{const pts=s.map(p=>[+(X0+p.x/st.width*dims[0]/cs).toFixed(2),+(Y0+p.y/st.height*dims[1]/cs).toFixed(2)]);
@@ -122,7 +122,7 @@ window.addEventListener('resize',()=>{const q=Q();if(q.length&&document.getEleme
 const J=async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw new Error(p+' ('+r.status+')');return (await r.text()).split('\n').filter(Boolean).map(l=>JSON.parse(l))};
 function buildData(units,words,rules,events){
   const RU={};rules.forEach(r=>RU[r.id]=r);const rl=ids=>(ids||[]).filter(i=>RU[i]).map(i=>({id:i,unit:RU[i].src.unit,para:RU[i].src.para,text:RU[i].text}));const out=[];
-  units.forEach(u=>{const vs=[];u.variants.forEach(v=>{if(v.trace_event===undefined)return;vs.push({vid:v.vid,context:v.context,status:v.status,src:v.src,strokes:events[v.trace_event].trace.strokes,crop:'data/'+v.src.crop})});
+  units.forEach(u=>{const vs=[];u.variants.forEach(v=>{if(v.trace_event===undefined){if(v.ref)vs.push({vid:v.vid,context:v.context,status:v.status,src:v.ref,strokes:[],crop:'data/'+v.ref.crop});return}vs.push({vid:v.vid,context:v.context,status:v.status,src:v.src,strokes:events[v.trace_event].trace.strokes,crop:'data/'+v.src.crop})});
     out.push({id:u.id,label:u.label,kind:u.kind,ipa:u.ipa,parts:u.parts,compositional:u.compositional,flags:u.flags||[],rules:rl(u.rules),variants:vs})});
   words.forEach(w=>{if(!w.src)return;out.push({entity:'word',id:w.id,label:w.word,form:w.form,page:w.page,kind:'word',ipa:w.ipa,parts:[],units:w.units,compositional:null,flags:w.flags||[],rules:rl(w.rules),
     variants:[{vid:w.id,context:null,status:w.status,src:w.src,strokes:w.trace_event===undefined?[]:events[w.trace_event].trace.strokes,crop:'data/'+w.src.crop}]})});

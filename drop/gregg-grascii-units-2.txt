@@ -1,5 +1,0 @@
-Grascii units: core set, fairer scoring, TD MN LD SS X XS ready to trace
-
-- Teach core Grascii units only; merge h and -ing; vowel example words
-- Scoring: check dots, detect extra loops, gentler on size
-- Add TD, MN, LD, SS, X, XS; Dictionary review shows untraced units with a reference image

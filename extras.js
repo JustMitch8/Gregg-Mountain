@@ -68,5 +68,5 @@ getJSON('data/export/app-shapes.json').then(dict=>{const found_={};
     Object.assign(I[id],{unit:s.unit,needs:s.units,intro:s.intro})}
   /* -ing is a single dot at the end of a word; the dictionary has no trace for it yet */
   if(!found_.ing&&!OVR.ing){found_.ing={d:'M300 170',dots:[[300,170,0]],dv:''};I.ing={id:'ing',name:'-ing',tk:[],snd:'/ɪŋ/',tip:'',kind:'sym',form:'full',d:'M300 170',dv:'',unit:'ing',needs:[],intro:{unit:1,para:3}}}
-  OVR={...BUILTIN,...found_};
+  OVR={...BUILTIN,...found_};applyUnits();
   if(A.querySelector('h1')?.textContent=='Almanac')almanac()});
