@@ -208,10 +208,12 @@ def cmd_stage2(a):
     train, val = d['data']['train'], d['data']['val']
     allx = [e for k in ('train', 'val', 'test') for e in d['data'][k]]
     model = PathNet(len(itos), a.hidden, a.layers).to(DEV)
-    best_acc = 0.0
+    n_ep = 1 if a.smoke else a.epochs
+    avg_lp = None                                          # running mean of the posteriors of all rounds so far (steadies the boundaries)
     for rnd in range(1, a.rounds + 1):
         opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-2)
-        for ep in range(1, (1 if a.smoke else a.epochs) + 1):
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=n_ep)   # decay to ~0 so the last epoch is not a noisy one
+        for ep in range(1, n_ep + 1):
             model.train()
             t0, tot, n = time.time(), 0.0, 0
             for ex in batches(train, a.bs, True, rng):
@@ -233,8 +235,14 @@ def cmd_stage2(a):
                     m = Y != -100
                     ok += int(((pr == Y) & m).sum())
                     cnt += int(m.sum())
+            sched.step()
             print(f'round {rnd} epoch {ep}  loss {tot / n:.3f}  val frame acc vs previous labels {ok / max(cnt, 1):.4f}  {time.time() - t0:.0f}s', flush=True)
         lp = logprobs(model, allx)
+        if avg_lp is None:
+            avg_lp = lp
+        else:
+            avg_lp = {k: (avg_lp[k] * (rnd - 1) + lp[k]) / rnd for k in lp}
+        lp = avg_lp
         moved = tot_b = 0
         rows = []
         for e in allx:
@@ -253,16 +261,16 @@ def cmd_stage2(a):
                              spans=[dict(token=itos[tok], frames=[int(s), int(t)], **dict(zip(('from', 'to'), A.spans_to_fractions([(int(s), int(t))], len(fr))[0])))
                                     for (s, t), tok in zip(sp, e['y'])]))
         print(f'round {rnd}: {moved}/{tot_b} boundaries moved by more than 2 frames (falls towards 0 as it settles)', flush=True)
-        write_spans(os.path.join(a.out, 'spans_stage2.jsonl'), rows)
-        torch.save(dict(model=model.state_dict(), itos=itos, hidden=a.hidden, layers=a.layers, n_out=len(itos)), os.path.join(a.out, 'best_stage2.pt'))
-    pickle.dump(frames, open(os.path.join(a.out, 'frames_stage2.pkl'), 'wb'))
-    print(f'wrote {a.out}/spans_stage2.jsonl')
+        write_spans(os.path.join(a.out, f'spans_{a.tag}.jsonl'), rows)
+        torch.save(dict(model=model.state_dict(), itos=itos, hidden=a.hidden, layers=a.layers, n_out=len(itos)), os.path.join(a.out, f'best_{a.tag}.pt'))
+    pickle.dump(frames, open(os.path.join(a.out, f'frames_{a.tag}.pkl'), 'wb'))
+    print(f'wrote {a.out}/spans_{a.tag}.jsonl')
 
 
 # ------------------------------------------------------------------ eyeball
 def cmd_show(a):
     want = set(a.words.split(','))
-    for fn in ('spans_stage1.jsonl', 'spans_stage2.jsonl'):
+    for fn in ('spans_stage1.jsonl', f'spans_{a.tag}.jsonl'):
         p = os.path.join(a.out, fn)
         if not os.path.exists(p):
             continue
@@ -290,6 +298,7 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--smoke', action='store_true', help='tiny run to check everything works')
     ap.add_argument('--words', default='hurry,tree')
+    ap.add_argument('--tag', default='stage2', help='name for the stage 2 outputs (spans_<tag>.jsonl ...)')
     a = ap.parse_args()
     {'train': cmd_train, 'align': cmd_align, 'stage2': cmd_stage2, 'show': cmd_show}[a.cmd](a)
 
