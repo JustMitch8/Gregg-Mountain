@@ -1,0 +1,3 @@
+Stage 2 stabilisation: learning-rate decay, posterior averaging, output tags
+
+train_path_ctc.py stage2 now decays the learning rate within each round, averages the frame posteriors across rounds before re-segmenting, and writes spans_<tag>.jsonl (--tag, default stage2) so a rerun does not overwrite the first result.
