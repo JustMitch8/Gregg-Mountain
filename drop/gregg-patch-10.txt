@@ -1,0 +1,3 @@
+Add unit-boundary review page, hand-check pipeline and trace-to-units model v3
+
+spans.html (linked from the dictionary review): shows each word's pen path in one colour per unit with draggable boundary handles; 200 words queued (60 random for an honest accuracy estimate, 140 aimed at the hardest units and doubtful boundaries), images in data/sources/grascii-words. ingest_inbox.py files the exported boundary events in data/grascii/span-events.jsonl and compiles data/grascii/spans.gold.jsonl. scripts/ml: eval_spans.py scores boundaries against the checked words; stage 2 can learn from them (--gold); includes model v2 inputs (dots, real size, finer sampling), so this supersedes patch 9. Tests: tests/spans_core.test.js, tests/spans_page.test.js, scripts/ml/test_gold.py.
