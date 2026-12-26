@@ -122,7 +122,7 @@ def edit_distance(a, b):
 
 
 def recompute_geometry(X):
-    """Recompute heading / turning (cols 2,3,4) after x,y (cols 0,1) were changed. Layout: x y cos sin turn arc lift log_extent."""
+    """Recompute heading / turning (cols 2,3,4) after x,y (cols 0,1) were changed. Layout: x y cos sin turn arc lift log_extent [x_abs y_abs arc_abs dot_dist n_dots]."""
     P = X[:, :2].astype(float)
     d = np.zeros_like(P)
     d[1:-1] = P[2:] - P[:-2]
@@ -133,6 +133,8 @@ def recompute_geometry(X):
     X[:, 2], X[:, 3] = d[:, 0] / n, d[:, 1] / n
     ang = np.unwrap(np.arctan2(X[:, 3], X[:, 2]))
     X[:, 4] = np.clip(np.r_[0, np.diff(ang)] / math.pi, -1, 1)
+    if X.shape[1] >= 10:                                # real-size coordinates follow the (changed) shape
+        X[:, 8:10] = X[:, 0:2] * np.exp(X[:, 7:8])
     return X
 
 

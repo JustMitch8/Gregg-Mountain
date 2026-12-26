@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gregg Unit Boundaries</title>
+<style>
+:root{--bg:#f6f3ec;--fg:#23201b;--mut:#7a7367;--card:#fffdf8;--line:#ddd5c6;--acc:#2f5d8a;--ok:#2e8b57;--bad:#c0463a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171613;--fg:#efe9dc;--mut:#a39b8b;--card:#211f1b;--line:#38342c;--acc:#7fb0e0;--ok:#5fcf93;--bad:#ef7b6e}}
+:root[data-theme="dark"]{--bg:#171613;--fg:#efe9dc;--mut:#a39b8b;--card:#211f1b;--line:#38342c;--acc:#7fb0e0;--ok:#5fcf93;--bad:#ef7b6e}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#app{max-width:760px;margin:0 auto;padding:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.sp{flex:1}.mut{color:var(--mut)}.sm{font-size:13px}
+button{font:600 16px inherit;font-family:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:11px 16px;border-radius:12px;min-height:44px}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--bg)}button.ok{background:var(--ok);border-color:var(--ok);color:var(--bg)}button.bad{color:var(--bad)}
+button:disabled{opacity:.4}
+.big{font:700 34px Georgia,serif}.chip{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--line);color:var(--fg)}
+.chip i{display:inline-block;width:12px;height:12px;border-radius:50%}
+.bar{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--ok)}
+.stage{position:relative;margin:10px auto;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage img,.stage svg{position:absolute;inset:0;width:100%;height:100%}.stage img{object-fit:fill}.stage svg{touch-action:none}
+button.tg{padding:6px 12px;min-height:36px;font-size:14px}button.tg.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+textarea{width:100%;min-height:140px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px;font:12px monospace;-webkit-user-select:text;user-select:text}
+details{margin:6px 0}
+</style></head><body>
+<div style="max-width:760px;margin:0 auto;padding:10px 14px 0"><a href="review.html" style="color:var(--acc)">← Dictionary review</a> · <a href="index.html" style="color:var(--acc)">Gregg Mountain</a></div>
+<div id="app"></div>
+<script src="spans-core.js"></script>
+<script>
+const C=SpansCore;
+const LS='gd-spans-v1';let S={};try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+S.ev=S.ev||[];S.by=S.by||'';S.done=S.done||{};S.adj=S.adj||{};S.show=Object.assign({accepted:false,adjusted:false,flagged:false},S.show||{});
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const A=document.getElementById('app');
+const PAL=['#d6332b','#2f6fd6','#1f9d55','#e08a00','#9b3fc4','#0aa3b3','#c4508a','#7a7a14'];
+let Q=[],GOLD=new Set(),i=0,cur=null,B=null,B0=null,path=null,dragging=null,scale=1;
+const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const J=async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw new Error(p+' ('+r.status+')');return (await r.text()).split('\n').filter(Boolean).map(l=>JSON.parse(l))};
+
+function cat(x){const d=S.done[x.id];if(d)return d;return GOLD.has(x.id)?'accepted':'todo'}
+const list=()=>Q.filter(x=>{const c=cat(x);return c=='todo'||S.show[c]});
+function counts(){const c={todo:0,accepted:0,adjusted:0,flagged:0};Q.forEach(x=>c[cat(x)]++);return c}
+function header(n){
+  const c=counts(),done=c.accepted+c.adjusted;
+  const tg=(k,l)=>`<button class="tg ${S.show[k]?'on':''}" onclick="S.show.${k}=!S.show.${k};save();i=0;show()">${l} ${c[k]}</button>`;
+  return `<div class="row"><b>${n?(i+1)+'/'+n:'0/0'}</b><div class="bar"><i style="width:${100*done/(Q.length||1)}%"></i></div><span class="mut sm">${done}/${Q.length} checked</span></div>
+  <div class="row"><span class="mut sm">Also show:</span>${tg('accepted','✓ Right')}${tg('adjusted','✎ Adjusted')}${tg('flagged','⚑ Flagged')}<div class="sp"></div><button onclick="showExport()">Export (${S.ev.length})</button></div>`}
+const guide=`<details><summary class="sm">How to place a boundary</summary>
+<p class="sm">The coloured line is the pen path, in writing order. Each colour is one unit, in the order of the label. Drag the white handles so each colour covers exactly its own unit.</p>
+<p class="sm"><b>Circles and hooks:</b> a circle ends where the pen has come back round and leaves it for the next stroke. <b>Stroke to stroke:</b> the boundary is at the angle or turn where one stroke ends and the next begins; where two strokes join smoothly, put it at the middle of the join. <b>Be consistent</b> rather than exact: it is the same call every time that teaches the model.</p>
+<p class="sm">If the traced path itself is wrong (extra loops, missing part) or the label does not match the picture, tap Flag and say which.</p></details>`;
+
+function show(){
+  const q=list();
+  if(!q.length){A.innerHTML=header(0)+`<h3>${Q.length?'All words checked':'No words loaded'}</h3><p class="mut">Use the toggles above to look at words you have already done.</p>${exportUI()}`;return}
+  if(i>=q.length)i=q.length-1;if(i<0)i=0;cur=q[i];
+  const pts=cur.strokes.filter(s=>!s.dot)[0].pts;path=C.buildPath(pts);
+  B0=C.boundariesFromSpans(cur.proposal);B=(S.adj[cur.id]||B0).slice();
+  A.innerHTML=header(q.length)+`
+   <div class="row"><span class="big">${esc(cur.word)}</span><span class="chip">${esc(cur.grascii)}</span>${S.done[cur.id]?`<span class="chip">${esc(S.done[cur.id])}</span>`:''}</div>
+   <div class="stage" id="st"><img id="im" src="${cur.image}" alt=""><svg id="ov"></svg></div>
+   <div class="row" id="chips"></div>
+   <div class="mut sm">Drag the white handles. Green dot = where the pen starts.</div>
+   ${guide}
+   <div class="row" id="ctl"></div>`;
+  const im=document.getElementById('im');im.onload=()=>{fit();overlay();controls()};im.onerror=()=>{document.getElementById('st').innerHTML='<div class="sm" style="padding:14px;color:var(--bad)">Image not found: '+esc(cur.image)+'</div>'};
+  if(im.complete&&im.naturalWidth)im.onload();
+}
+function fit(){const st=document.getElementById('st'),[w,h]=cur.size;const W=Math.min(A.clientWidth-28,window.innerHeight*.5*w/h);st.style.width=W+'px';st.style.height=(W*h/w)+'px';scale=W/w;document.getElementById('ov').setAttribute('viewBox',`0 0 ${w} ${h}`)}
+function overlay(){
+  const ov=document.getElementById('ov');if(!ov)return;const e=[0,...B,1];let h='';
+  const rv=11/scale,rh=24/scale;
+  cur.proposal.forEach((s,k)=>{const sp=C.subpath(path,e[k],e[k+1]),col=PAL[k%PAL.length];
+    h+=`<polyline points="${sp.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ')}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".92"/>`});
+  cur.strokes.filter(s=>s.dot).forEach(s=>{h+=`<circle cx="${s.pts[0][0]}" cy="${s.pts[0][1]}" r="${rv*.5}" fill="#222"/>`});
+  const p0=path.P[0];h+=`<circle cx="${p0[0]}" cy="${p0[1]}" r="${rv*.45}" fill="#1f9d55" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  B.forEach((b,k)=>{const p=C.pointAt(path,b);
+    h+=`<circle data-h="${k}" cx="${p[0]}" cy="${p[1]}" r="${rh}" fill="transparent"/><circle data-h="${k}" cx="${p[0]}" cy="${p[1]}" r="${rv}" fill="#fff" stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke"/>
+     <text x="${p[0]}" y="${p[1]-rv*1.3}" font-size="${14/scale}" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" style="pointer-events:none">${esc(cur.proposal[k].unit)}|${esc(cur.proposal[k+1].unit)}</text>`});
+  ov.innerHTML=h;
+  ov.onpointerdown=ev=>{const t=ev.target.getAttribute&&ev.target.getAttribute('data-h');if(t==null)return;dragging=+t;try{ov.setPointerCapture(ev.pointerId)}catch(x){}ev.preventDefault()};
+  ov.onpointermove=ev=>{if(dragging==null)return;const r=ov.getBoundingClientRect();dragTo((ev.clientX-r.left)/r.width*cur.size[0],(ev.clientY-r.top)/r.height*cur.size[1]);ev.preventDefault()};
+  ov.onpointerup=ov.onpointercancel=()=>{if(dragging!=null){dragging=null;if(C.isDirty(B,B0))S.adj[cur.id]=B.slice();else delete S.adj[cur.id];save();controls()}};
+  chips()}
+function dragTo(x,y){const w=C.window(B,dragging),f=C.nearestFrac(path,x,y,w[0],w[1]);B=C.moveBoundary(B,dragging,f);overlay();controls()}
+function chips(){const e=[0,...B,1],c=document.getElementById('chips');if(!c)return;c.innerHTML=cur.proposal.map((s,k)=>`<span class="chip"><i style="background:${PAL[k%PAL.length]}"></i>${esc(s.unit)} ${Math.round(100*(e[k+1]-e[k]))}%</span>`).join('')}
+function controls(){const c=document.getElementById('ctl');if(!c)return;const d=C.isDirty(B,B0);
+  c.innerHTML=`<button onclick="go(-1)">←</button><button class="bad" onclick="flag()">⚑ Flag</button><button onclick="resetB()" ${d?'':'disabled'}>Reset</button><div class="sp"></div><button class="${d?'p':'ok'}" onclick="saveSpans()">${d?'✓ Save my changes':'✓ Looks right'}</button><button onclick="go(1)">→</button>`}
+function go(d){i+=d;show()}
+function resetB(){B=B0.slice();delete S.adj[cur.id];save();overlay();controls()}
+function nameCheck(){if(!S.by){const n=prompt('Your name or initials (stored with each annotation):','');S.by=(n||'annotator').trim()||'annotator';save()}}
+function saveSpans(){const spans=C.spansFromBoundaries(cur.proposal.map(s=>s.unit),B),err=C.validateSpans(cur.proposal.map(s=>s.unit),spans);if(err){alert('Cannot save: '+err);return}
+  nameCheck();const d=C.isDirty(B,B0);S.ev.push(C.makeSpanEvent(cur,spans,S.by,d?'adjusted':'accepted'));S.done[cur.id]=d?'adjusted':'accepted';delete S.adj[cur.id];save();show()}
+function flag(){nameCheck();const n=prompt('What is wrong? (traced path / label / cannot place a boundary)','');if(n===null)return;S.ev.push(C.makeFlagEvent(cur,n,S.by));S.done[cur.id]='flagged';save();show()}
+
+/* export (same flow as the dictionary review: download the file, upload it to data/inbox/ on GitHub) */
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const exName=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return 'spans-'+stamp()+'-'+(S.by||'anon').replace(/[^\w-]/g,'')+'-'+z(d.getHours())+z(d.getMinutes())+'.jsonl'};
+const canShare=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.jsonl',{type:'text/plain'})]}))}catch(e){return false}};
+const mkFile=(id,name,type)=>new File([document.getElementById(id).value+'\n'],name,{type});
+function dlFile(id,name){const f=mkFile(id,name,'application/octet-stream'),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function shareFile(id,name){try{await navigator.share({files:[mkFile(id,name,'text/plain')],title:name})}catch(e){}}
+function copyTxt(id){const t=document.getElementById(id);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}}
+function fileBtns(id,name,n){const q=JSON.stringify(name);return `<div class="row"><button class="p" ${n?'':'disabled'} onclick='dlFile("${id}",${q})'>Download file</button>${canShare()?`<button ${n?'':'disabled'} onclick='shareFile("${id}",${q})'>Share…</button>`:''}<button ${n?'':'disabled'} onclick="copyTxt('${id}')">Copy</button></div>`}
+function exportUI(){const txt=S.ev.map(e=>JSON.stringify(e)).join('\n'),name=exName();return `<p class="mut sm">${S.ev.length} new events. Download the file and upload it to <code>data/inbox/</code> on GitHub. Only clear local once the GitHub run has finished.</p>
+  <textarea id="ex" readonly>${esc(txt)}</textarea>${fileBtns('ex',name,S.ev.length)}<div class="row"><span class="mut sm">${esc(name)}</span><div class="sp"></div><button class="bad" onclick="if(confirm('Clear local events? Export first.')){S.ev=[];S.done={};S.adj={};save();show()}">Clear local</button></div>`}
+function showExport(){A.innerHTML=`<div class="row"><button onclick="show()">← Back</button></div>`+exportUI()}
+window.addEventListener('resize',()=>{if(cur&&document.getElementById('st')){fit();overlay()}});
+async function boot(){A.innerHTML='<p class="mut">Loading…</p>';
+  try{Q=await J('data/grascii/span-queue.jsonl')}catch(err){A.innerHTML='<h3>Could not load the words</h3><p class="mut sm">'+esc(err.message)+'<br>Open this page from your GitHub Pages address (or run <code>python3 -m http.server</code> in the repo folder).</p>';return}
+  try{(await J('data/grascii/spans.gold.jsonl')).forEach(r=>GOLD.add(r.id))}catch(e){}
+  show()}
+boot();
+</script></body></html>

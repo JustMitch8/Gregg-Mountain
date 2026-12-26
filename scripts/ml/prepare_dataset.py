@@ -14,8 +14,10 @@ whole groups go to train / val / test (80 / 10 / 10).
 import os, sys, json, gzip, math, hashlib, pickle, argparse, collections
 import numpy as np
 
-FEATURES = ['x', 'y', 'cos', 'sin', 'turn', 'arc', 'lift', 'log_extent']
-STEPS = 64          # resampling: this many points per word-extent of path
+FEATURES = ['x', 'y', 'cos', 'sin', 'turn', 'arc', 'lift', 'log_extent', 'x_abs', 'y_abs', 'arc_abs', 'dot_dist', 'n_dots']
+# x..log_extent: shape of the path scaled to the word (as before). x_abs, y_abs, arc_abs: the same in real size (dictionary pixels / 80),
+# so 'long vs short' (B/P, T/D, S/SS) can be told apart. dot_dist, n_dots: where the dots are (the dot is the only difference between A and A&').
+STEPS = 96          # resampling: this many points per word-extent of path (finer than 64, so small circles keep enough frames)
 SKIP_TOKENS = {"'", '^'}
 
 
@@ -37,7 +39,7 @@ def resample(P, step):
     return np.c_[np.interp(t, cum, P[:, 0]), np.interp(t, cum, P[:, 1])]
 
 
-def features(strokes, pen_order=None):
+def features(strokes, dots=(), pen_order=None):
     """strokes: list of point lists (no dots). -> (T, 8) float32 array, plus the stroke index of every frame"""
     allp = np.vstack([np.asarray(s, float) for s in strokes])
     lo, hi = allp.min(0), allp.max(0)
@@ -67,7 +69,15 @@ def features(strokes, pen_order=None):
     cum = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
     arc = cum / max(cum[-1], 1e-9)
     logext = np.full(T, math.log(ext / 80.0))
-    X = np.c_[P[:, 0], P[:, 1], cos, sin, np.clip(turn, -1, 1), arc, lift, logext].astype(np.float32)
+    scale = ext / 80.0
+    if len(dots):
+        D = (np.asarray(dots, float) - c) / ext
+        dd = np.min(np.hypot(P[:, None, 0] - D[None, :, 0], P[:, None, 1] - D[None, :, 1]), axis=1)
+        dd = np.clip(dd, 0, 1)
+    else:
+        dd = np.ones(T)
+    X = np.c_[P[:, 0], P[:, 1], cos, sin, np.clip(turn, -1, 1), arc, lift, logext,
+              P[:, 0] * scale, P[:, 1] * scale, arc * cum[-1] * scale, dd, np.full(T, float(len(dots)))].astype(np.float32)
     return X, np.array(owner)
 
 
@@ -119,7 +129,7 @@ def build(traces, min_score=0.6, all_strokes=False):
         y = [stoi[t] for t in r['tokens'] if t not in SKIP_TOKENS]
         if not y:
             skipped['no tokens'] += 1; continue
-        X, owner = features(body)
+        X, owner = features(body, [q['pts'][0] for q in r['strokes'] if q['dot']])
         if len(X) < len(y) * 2:
             skipped['too short for CTC'] += 1; continue
         data[split_of(g, rows)].append(dict(id=r['id'], word=r['word'], grascii=r['grascii'], x=X, y=y, strokes=len(body), score=r['qa']['score']))

@@ -11,8 +11,10 @@ Three steps (run in this order; on a free Colab GPU the whole thing takes well u
   python scripts/ml/train_path_ctc.py stage2 --traces grascii-traces.jsonl.gz --out run1 [--rounds 3]
       Retrains as a frame classifier on those labels, re-segments, repeats -> run1/spans_stage2.jsonl (sharp boundaries).
 
-Boundary quality cannot be measured from the labels (the dataset has no boundaries). Check a sample by eye / against words you
-marked by hand: python scripts/ml/train_path_ctc.py show --out run1 --words hurry,tree
+Boundary quality cannot be measured from the labels (the dataset has no boundaries). Score spans files against the words you checked by hand
+with scripts/ml/eval_spans.py, and teach stage 2 with them: stage2 --gold data/grascii/spans.gold.jsonl (about 70% of the checked words teach
+the model, the other 30% are held back and scored after every round).
+Look at a few words: python scripts/ml/train_path_ctc.py show --out run1 --words hurry,tree
 Needs PyTorch (GPU optional), numpy.
 """
 import os, sys, json, time, pickle, argparse, math, random
@@ -207,6 +209,19 @@ def cmd_stage2(a):
     nrng = np.random.default_rng(a.seed)
     train, val = d['data']['train'], d['data']['val']
     allx = [e for k in ('train', 'val', 'test') for e in d['data'][k]]
+    gold_fr, gold_eval, G = {}, [], None
+    if a.gold and os.path.exists(a.gold):
+        import gold as G
+        tok2id = {t: k for k, t in enumerate(itos)}
+        byid = {e['id']: e for e in allx}
+        g_train, g_eval = G.split(G.load_gold(a.gold))
+        for r in g_train:
+            if r['id'] in byid:
+                gold_fr[r['id']] = G.frames_from_spans(r['spans'], len(byid[r['id']]['x']), tok2id)
+        gold_eval = [r for r in g_eval if r['id'] in byid]
+        frames.update(gold_fr)                                         # the checked boundaries replace the machine-made ones
+        train = train + [byid[i] for i in gold_fr] * max(a.gold_weight - 1, 0)
+        print(f'hand-checked words: {len(gold_fr)} teach the model (x{a.gold_weight}), {len(gold_eval)} held back to score it', flush=True)
     model = PathNet(len(itos), a.hidden, a.layers).to(DEV)
     n_ep = 1 if a.smoke else a.epochs
     avg_lp = None                                          # running mean of the posteriors of all rounds so far (steadies the boundaries)
@@ -256,11 +271,15 @@ def cmd_stage2(a):
             if len(ch) == len(nw):
                 moved += int((np.abs(ch - nw) > 2).sum())
             tot_b += len(nw)
-            frames[e['id']] = fr
+            frames[e['id']] = gold_fr.get(e['id'], fr)
             rows.append(dict(id=e['id'], word=e['word'], grascii=e['grascii'], frames=len(fr),
                              spans=[dict(token=itos[tok], frames=[int(s), int(t)], **dict(zip(('from', 'to'), A.spans_to_fractions([(int(s), int(t))], len(fr))[0])))
                                     for (s, t), tok in zip(sp, e['y'])]))
         print(f'round {rnd}: {moved}/{tot_b} boundaries moved by more than 2 frames (falls towards 0 as it settles)', flush=True)
+        if gold_eval:
+            g = G.boundary_errors(rows, gold_eval)
+            if g['boundaries']:
+                print(f"round {rnd}: on {g['words']} held-back checked words the boundaries are a median {g['median']:.3f} of the path from yours; within 2%: {100 * g['within02']:.0f}%, within 5%: {100 * g['within05']:.0f}%", flush=True)
         write_spans(os.path.join(a.out, f'spans_{a.tag}.jsonl'), rows)
         torch.save(dict(model=model.state_dict(), itos=itos, hidden=a.hidden, layers=a.layers, n_out=len(itos)), os.path.join(a.out, f'best_{a.tag}.pt'))
     pickle.dump(frames, open(os.path.join(a.out, f'frames_{a.tag}.pkl'), 'wb'))
@@ -298,6 +317,8 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--smoke', action='store_true', help='tiny run to check everything works')
     ap.add_argument('--words', default='hurry,tree')
+    ap.add_argument('--gold', default='', help='hand-checked boundaries (data/grascii/spans.gold.jsonl): stage 2 learns from them and is scored on a held-back part')
+    ap.add_argument('--gold-weight', type=int, default=8, help='how many times more the checked words count than the machine-made labels')
     ap.add_argument('--tag', default='stage2', help='name for the stage 2 outputs (spans_<tag>.jsonl ...)')
     a = ap.parse_args()
     {'train': cmd_train, 'align': cmd_align, 'stage2': cmd_stage2, 'show': cmd_show}[a.cmd](a)

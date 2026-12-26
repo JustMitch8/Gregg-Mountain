@@ -46,4 +46,7 @@ rng = np.random.default_rng(0)
 X = np.zeros((50, 8), np.float32); t = np.linspace(0, 1, 50); X[:, 0], X[:, 1] = t, np.sin(3 * t); X[:, 5] = t; X[:, 7] = 0.1
 Y = A.augment(X, rng); assert Y.shape == X.shape and np.allclose(Y[:, 5], X[:, 5]) and np.isfinite(Y).all()
 assert np.allclose(np.hypot(Y[:, 2], Y[:, 3]), 1, atol=1e-5)
+# 6. the 13-feature layout: real-size coordinates follow the augmented shape, dot features are left alone
+X = np.zeros((50, 13), np.float32); X[:, 0], X[:, 1] = t, np.sin(3 * t); X[:, 5] = t; X[:, 7] = np.log(1.5); X[:, 8:10] = X[:, 0:2] * 1.5; X[:, 11] = 0.3; X[:, 12] = 1
+Y = A.augment(X, rng); assert Y.shape == X.shape and np.allclose(Y[:, 8:10], Y[:, 0:2] * 1.5, atol=1e-5) and np.allclose(Y[:, 11], 0.3) and np.allclose(Y[:, 12], 1)
 print('all alignment tests passed')
