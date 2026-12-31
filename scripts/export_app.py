@@ -31,3 +31,9 @@ for w in load(f'{D}/words.jsonl'):
 os.makedirs(f'{D}/export',exist_ok=True)
 json.dump(dict(version=1,built=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),frame='app-600x320',shapes=out),open(f'{D}/export/app-shapes.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print('exported',len(out),'shapes')
+
+import sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+try:
+    import mountain;mountain.main()
+except BaseException as e:print('::warning::mountain not built:',e)

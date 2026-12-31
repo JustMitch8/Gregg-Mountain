@@ -206,4 +206,4 @@ const home=()=>se.al?almanac():map();
 function fin(){if(se.key){P.d[se.key]=1;save()}const ids=[...new Set(Q.map(c=>c.id))];
   A.innerHTML=`<h1>Session complete 🏔️</h1><p class="mut">Shapes you worked on:</p><div class="row">${ids.map(x=>`<div class="tip" style="text-align:center;min-width:90px"><div class="big">${I[x].name}</div><span class="mut sm">read ${pct(x,'r')} · write ${pct(x,'w')}</span></div>`).join('')}</div>${se.al=='go'?'<button class="p" onclick="keepGoing()">Continue learning →</button> ':''}<button class="${se.al=='go'?'':'p'}" onclick="home()">${se.al?'Back to the almanac':'Back to the mountain'} →</button>`}
 map();
-</script><script src="extras.js"></script><script src="units.js"></script></body></html>
+</script><script src="extras.js"></script><script src="units.js"></script><script src="mountain.js"></script></body></html>
