@@ -1,0 +1,4 @@
+Mountain: phrase cards and in-app chart splitting
+
+Unit 1 phrases as trace and freehand cards (includes mountain11).
+Later phrase and brief-form charts are cut into cards in the browser.
