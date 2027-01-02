@@ -1,0 +1,3 @@
+Mountain: fill-in-the-chart exercise, undo and stroke eraser
+
+Outlines are hidden from word charts; writing is saved and compared with the original.
