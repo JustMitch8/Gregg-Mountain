@@ -1,0 +1,3 @@
+Mountain: fix drawing on fill-in charts
+
+Writing layers now resize when their picture loads or the screen changes.
