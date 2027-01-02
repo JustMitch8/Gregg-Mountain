@@ -27,11 +27,11 @@ const LESSON={1:[
  {img:'gregg008',title:'A and E groups',note:'Large circle for the a group, small circle for the e group.',items:rv('vow',['a','e']),quiz:['The short i of “din” belongs to which group?',['A group','E group'],'E group']},
  {at:'they are seldom used.',title:'Marking vowels',note:'',items:[],quiz:['How is the medium sound marked?',['A dot','A dash','Not marked'],'A dot']},
  {img:'gregg010',title:'Writing motion',note:'Copy both motions.',items:cp('gregg010'),quiz:['Right motion is…',['clockwise','counterclockwise'],'clockwise']},
- {img:'sd002',title:'New words: circle on a curve',note:'The circle goes inside the curve. Learn each word.',items:gw('eke egg ache key gay ear ill air ail ray array airy alley hack hag')},
- {img:'gregg011',title:'Movement drill',note:'Copy the drill.',items:cp('gregg011')},
+ {img:'sd002',title:'Circle on a curve',note:'The circle goes inside the curve. Copy the joinings.',items:cp('sd002')},
+ {img:'gregg011',title:'New words: circle on a curve',note:'',items:cp('gregg011')},
  {at:'He cannot hear Lee.',title:'Sentences: circles and curves',note:'Write one sentence at a time. Tap a word for a clue.',items:[...cp('sd004')]},
  {img:'sd003',title:'Circle on a straight line',note:'Right motion. Copy a-d, d-a, a-m, m-a.',items:[...cp('sd003'),...gw('day')]},
- {img:'gregg012',title:'Movement drill',note:'Keep straight lines straight.',items:cp('gregg012')},
+ {img:'gregg012',title:'New words: circle on a straight line',note:'',items:cp('gregg012')},
  {at:'He hit me in the head.',title:'Sentences: circles and straight lines',note:'Write one sentence at a time. Tap a word for a clue.',items:[...cp('sd005')]},
  {img:'gregg013',title:'Reading and dictation',note:'Write one sentence at a time. Tap a word for a clue.',items:cp('gregg013')}]};
 const CHARTS={"gregg015": "writ raid dig rid ticket tag red tack taken read take rattle rate deck riddle", "gregg016": "deed dad mean main", "gregg017": "wreck rag lake kill", "gregg018": "cream eagle glen crane glee glare creed glean acre crate gleam maker", "gregg019": "gray green eager grain greet clay greed grim clan", "gregg020": "ark dark mark milk"};
@@ -116,18 +116,25 @@ const PLATE=f=>PL[f]||'https://greggshorthand.github.io/images/'+f+(f.startsWith
 const need=u=>[...new Set((LESSON[u]||[]).flatMap((c,i)=>[...c.items,...(c.words?SIGNS.flatMap(x=>x.w.map(w=>'word:'+w)):[]),...(c.quiz?['quiz:'+u+':'+c.title]:[])]))];
 const sg=id=>SIGNS.find(x=>x.id==id);
 const btn=(key,ok,label,off,lock)=>`<button class="w ${ok?'ok':''}" ${off?'disabled':''} ${lock?`data-lock="${lock}"`:''} data-k="${key}">${ok?'✓':off?'🔒':'✎'} ${label}</button>`;
-function comp(c,i){let h=`<div class="tip"><h3>${c.title}</h3><p>${c.note}</p>`;
+function comp(c,i){if(!c.items.length&&!c.quiz)return'';let h=`<div class="tip"><h3>${c.title}</h3><p>${c.note}</p>`;
  for(const key of c.items){const[kind,v]=key.split(':'),ok=P.mc[key];
-  h+=c.words?`<div>${btn(key,ok,sg(v).l)}${sg(v).w.map(w=>btn('word:'+w,P.mc['word:'+w],w,!ok,key)).join('')}</div>`:btn(key,ok,kind=='copy'?(KEYS[v]?'Write sentences':'Copy practice'):kind=='rev'?sg(v.split('@')[0]).l:tag(v)||v.split('@')[0])}
+  h+=c.words?`<div>${btn(key,ok,sg(v).l)}${sg(v).w.map(w=>btn('word:'+w,P.mc['word:'+w],w,!ok,key)).join('')}</div>`:btn(key,ok,kind=='fill'?'Fill in the chart':kind=='copy'?(KEYS[v]?'Write sentences':'Copy practice'):kind=='rev'?sg(v.split('@')[0]).l:tag(v)||v.split('@')[0])}
  if(c.quiz){const q=c.quiz;h+=`<p>${q[0]} ${P.mc['quiz:'+n+':'+c.title]?'✓':''}</p>${q[1].map(o=>`<button class="w ${P.mc['quiz:'+n+':'+c.title]&&o==q[2]?'right':''}" data-q="${i}">${o}</button>`).join('')}`}
  return h+'</div>'}
 function overlay(title,body){const d=document.createElement('div');d.id='tr';d.style.overflow='auto';d.innerHTML=`<h2>${title}</h2>${body}<p class="msg" style="text-align:center"></p><div class="bt" style="text-align:center"></div>`;document.body.append(d);return d}
-function ink(c,strokes,locked){const r=c.getBoundingClientRect(),z=devicePixelRatio||1,x=c.getContext('2d');c.width=r.width*z;c.height=r.height*z;x.scale(z,z);x.lineWidth=3;x.lineCap=x.lineJoin='round';let cur;
- const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};c.style.touchAction='none';
- c.onpointerdown=e=>{if(locked())return;c.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);x.fillRect(cur[0][0]-2,cur[0][1]-2,4,4)};
- c.onpointermove=e=>{if(!cur)return;const q=pt(e);x.beginPath();x.moveTo(...cur[cur.length-1]);x.lineTo(...q);x.stroke();cur.push(q)};
- c.onpointerup=c.onpointercancel=()=>cur=null}
-function bar(d,list){const bt=d.querySelector('.bt');bt.innerHTML='';for(const[t,f]of list){const b=document.createElement('button');b.textContent=t;b.onclick=f;bt.append(b)}}
+function ink(c,strokes,locked,k=1){const r=c.getBoundingClientRect(),z=devicePixelRatio||1,x=c.getContext('2d'),hist=[];c.width=r.width*z;c.height=r.height*z;x.scale(z*k,z*k);x.lineWidth=3/k;x.lineCap=x.lineJoin='round';x.strokeStyle=x.fillStyle='#111';c.style.touchAction='none';let cur,down;
+ const dot=p=>x.fillRect(p[0]-2/k,p[1]-2/k,4/k,4/k),line=(a,b)=>{x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()};
+ const redraw=()=>{x.clearRect(0,0,c.width,c.height);for(const s of strokes){dot(s[0]);for(let i=1;i<s.length;i++)line(s[i-1],s[i])}};
+ const pt=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/k,(e.clientY-b.top)/k]};
+ const rub=p=>{const near=s=>s.some((b,i)=>{const a=s[i-1]||b,dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1])<10/k});
+  if(strokes.some(near)){hist.push([...strokes]);strokes.splice(0,strokes.length,...strokes.filter(s=>!near(s)));redraw()}};
+ const pad={erasing:false,redraw,undo(){if(locked())return;const h=hist.pop();if(h)strokes.splice(0,strokes.length,...h);else strokes.pop();redraw()},clear(){hist.push([...strokes]);strokes.length=0;redraw()}};
+ c.onpointerdown=e=>{if(locked())return;c.setPointerCapture(e.pointerId);down=true;const p=pt(e);if(pad.erasing)return rub(p);hist.push([...strokes]);cur=[p];strokes.push(cur);dot(p)};
+ c.onpointermove=e=>{if(!down)return;const p=pt(e);if(pad.erasing)return rub(p);if(cur){line(cur[cur.length-1],p);cur.push(p)}};
+ c.onpointerup=c.onpointercancel=()=>{down=false;cur=null};redraw();return pad}
+function tools(d,bt){if(!d.pad)return;const u=document.createElement('button'),e=document.createElement('button');u.textContent='↶ Undo';u.onclick=()=>d.pad.undo();
+ const label=()=>e.textContent=d.pad.erasing?'✎ Draw':'⌫ Eraser';label();e.onclick=()=>{d.pad.erasing=!d.pad.erasing;label()};bt.prepend(u,e)}
+function bar(d,list){const bt=d.querySelector('.bt');bt.innerHTML='';for(const[t,f]of list){const b=document.createElement('button');b.textContent=t;b.onclick=f;bt.append(b)}tools(d,bt)}
 /* plates and sentences: controls stay at the top; keyed text goes one sentence at a time with word clues */
 const mini=u=>`<figure style="display:inline-block;margin:0 4px;text-align:center"><svg viewBox="0 0 600 320" width="90" height="48"><g data-u="${u}"></g></svg><figcaption>${u=='h'?'h dot':u=='ing'?'-ing dot':u}</figcaption></figure>`;
 function clue(box,w){const k=w.toLowerCase(),sign=SIGNS.find(x=>x.w.some(y=>y.toLowerCase()==k));
@@ -139,14 +146,14 @@ function copy(key,then,one,pl){const f=pl||key.split(':')[1],list=one?[one]:KEYS
  const d=overlay(one?`Write “${one}”`:'Copy practice',(one&&!pl?'':`<img src="${PLATE(f)}" ${list&&!one?'hidden':''} style="max-width:100%;max-height:25vh;flex:none;object-fit:contain;margin:auto">`)+`<div class="sen"></div><div class="cl" style="height:80px;flex:none;overflow:auto;text-align:center"></div><div style="position:relative;flex:1;min-height:160px;border:1px dashed #999"><canvas style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>`);
  d.insertBefore(d.querySelector('.bt'),d.children[1]);
  const c=d.querySelector('canvas'),cl=d.querySelector('.cl'),sen=d.querySelector('.sen'),plate=d.querySelector('img');
- const clear=()=>{strokes.length=0;c.getContext('2d').clearRect(0,0,9999,9999)};
- function show(){clear();cl.innerHTML='';if(!list)return;sen.innerHTML=(one?'':`<small>Sentence ${i+1} of ${list.length} ${P.mc[key+'#'+i]?'✓':''}</small><br>`)+list[i].split(' ').map(w=>`<button>${esc(w)}</button>`).join(' ');
+ const clear=()=>d.pad?.clear();
+ function show(){strokes.length=0;d.pad=ink(c,strokes,()=>false);tools2();cl.innerHTML='';if(!list)return;sen.innerHTML=(one?'':`<small>Sentence ${i+1} of ${list.length} ${P.mc[key+'#'+i]?'✓':''}</small><br>`)+list[i].split(' ').map(w=>`<button>${esc(w)}</button>`).join(' ');
   sen.querySelectorAll('button').forEach(b=>b.onclick=()=>clue(cl,b.textContent.replace(/\W/g,'')))}
- const close=()=>{d.remove();then()};
+ const close=()=>{d.remove();then()};const tools2=()=>{const e=[...d.querySelectorAll('.bt button')].find(b=>b.textContent=='✎ Draw');if(e)e.textContent='⌫ Eraser'};
  const mark=ok=>{if(ok&&!strokes.length)return;const k=list&&!one?key+'#'+i:key;if(ok&&pl)P.m[one]={word:one,sp:1,plate:pl,t:Date.now()};if(ok)P.mc[k]=Date.now();else delete P.mc[k];
   if(list&&!one){if(list.every((_,j)=>P.mc[key+'#'+j]))P.mc[key]=Date.now();save();if(i<list.length-1){i++;show();return}}save();d.remove();then(!!one)};
- bar(d,[['✕ Close',close],['Clear',clear],...(list&&!one?[['‹',()=>{if(i){i--;show()}}],['›',()=>{if(i<list.length-1){i++;show()}}],['Plate',()=>{plate.hidden=!plate.hidden}]]:[]),['Still learning',()=>mark(false)],['I got it right',()=>mark(true)]]);
- show();if(one)clue(cl,one);ink(c,strokes,()=>false)}
+ d.pad={};bar(d,[['✕ Close',close],['Clear',clear],...(list&&!one?[['‹',()=>{if(i){i--;show()}}],['›',()=>{if(i<list.length-1){i++;show()}}],['Plate',()=>{plate.hidden=!plate.hidden}]]:[]),['Still learning',()=>mark(false)],['I got it right',()=>mark(true)]]);
+ show();if(one)clue(cl,one)}
 /* dataset words are pictures: rough score from how closely the ink and the picture cover each other, size ignored */
 const norm=p=>{const X=p.map(q=>q[0]),Y=p.map(q=>q[1]),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),e=Math.max(...Y),k=Math.max(b-a,e-c)||1;return p.map(q=>[(q[0]-(a+b)/2)/k,(q[1]-(c+e)/2)/k])};
 const gap=(a,b)=>a.reduce((t,p)=>{let m=9;for(const q of b){const v=(p[0]-q[0])**2+(p[1]-q[1])**2;if(v<m)m=v}return t+Math.sqrt(m)},0)/a.length;
@@ -154,28 +161,23 @@ function pixels(im){const c=document.createElement('canvas');c.width=im.naturalW
 function gdrill(key,then){const w=key.split(':')[1],row=GW[w]??P.m[w]?.row;if(P.m[w]?.lb)LB[w]??=P.m[w].lb;const name=tag(w)||`“${w}”`,strokes=[];let trace=true,done=false,d;
  const end=ok=>{if(ok){P.mc[key]=Date.now();P.m[w]={word:w,row,gw:1,lb:LB[w],t:Date.now()};save()}d.remove();then(true)};
  function view(){d&&d.remove();strokes.length=0;done=false;d=overlay(`${trace?'Trace':'Write'} ${name}`,`<div class="bx"><img src="${src(row)}" alt="" ${trace?'':'hidden'}><canvas></canvas></div>`);
-  const im=d.querySelector('img');ink(d.querySelector('canvas'),strokes,()=>done);
+  const im=d.querySelector('img');d.pad=ink(d.querySelector('canvas'),strokes,()=>done);
   bar(d,[['Close',()=>{d.remove();then()}],['Clear',view],...(trace?[['Now freehand →',()=>{trace=false;view()}]]:[['Show shape',e=>{if(done)return;im.hidden=!im.hidden;e.target.textContent=im.hidden?'Show shape':'Hide shape'}],['Check',()=>{const p=[];for(const s of strokes)s.forEach((q,i)=>{const a=s[i-1]||q,m=Math.ceil(Math.hypot(q[0]-a[0],q[1]-a[1])/3)||1;for(let j=1;j<=m;j++)p.push([a[0]+(q[0]-a[0])*j/m,a[1]+(q[1]-a[1])*j/m])});
    const ref=pixels(im);if(p.length<5||!ref.length)return;const A1=norm(p),B=norm(ref),sc=Math.round(100*Math.max(0,1-(gap(A1,B)+gap(B,A1))/2/.12)),ok=sc>=60;done=true;im.hidden=false;
    d.querySelector('.msg').textContent=`${sc}% (rough score) · ${ok?'Looks right':'Not quite'}`;
    bar(d,[['Retry',view],[ok?'Still learning':'I got it right',()=>end(!ok)],[ok?'Next ✓':'Still learning →',()=>end(ok)]])}]])])}
  view()}
 /* trace, then freehand, scored; the learner has the last word on the score */
-function drill(key,then){if(key.startsWith('copy:'))return copy(key,then);if(key.startsWith('sp:')){const[w,f]=key.slice(3).split('@');return copy(key,then,w,f)}if(key.startsWith('gw:'))return gdrill(key,then);
+function drill(key,then){if(key.startsWith('fill:'))return fill(key,()=>then());if(key.startsWith('copy:'))return copy(key,then);if(key.startsWith('sp:')){const[w,f]=key.slice(3).split('@');return copy(key,then,w,f)}if(key.startsWith('gw:'))return gdrill(key,then);
  const[kind,tag]=key.split(':'),v=tag.split('@')[0],s=kind=='word'?SIGNS.find(x=>x.w.includes(v)):sg(v),it=I[s.id];
  let trace=kind=='sign',strokes=[],cur,res,peek=false;
  const d=document.createElement('div');d.id='tr';document.body.append(d);
  function view(){d.innerHTML=`<h2>${kind=='word'?'Write “'+v+'”':(trace?'Trace ':'Write ')+s.l}</h2><div class="bx"><svg viewBox="0 0 600 320" style="position:absolute;inset:0;width:100%;height:100%"><line x1="30" x2="570" y1="190" y2="190" stroke="#bbb" stroke-dasharray="4 6"/><g></g></svg><canvas></canvas></div><p class="msg" style="text-align:center">${trace?'Trace from the green dot.':'Write it from memory.'}</p><div class="bt" style="text-align:center"></div>`;
   const bx=d.querySelector('.bx');bx.style.height='auto';bx.style.aspectRatio='600/320';
-  const g=d.querySelector('g'),c=d.querySelector('canvas'),r=c.getBoundingClientRect(),k=r.width/600,z=devicePixelRatio||1;
-  c.width=r.width*z;c.height=r.height*z;const x=c.getContext('2d');x.scale(z*k,z*k);x.lineWidth=5;x.lineCap=x.lineJoin='round';
+  const g=d.querySelector('g'),c=d.querySelector('canvas'),r=c.getBoundingClientRect(),k=r.width/600;d.pad=ink(c,strokes,()=>!!res,k);
   const model=()=>{drawGrad(g,D(it),{w:5,dots:DOTS(it)});const m=document.getElementById('meas');m.setAttribute('d',D(it));const a=m.getPointAtLength(0);g.insertAdjacentHTML('beforeend',`<circle cx="${a.x}" cy="${a.y}" r="8" fill="#2a8a4a"/>`)};
   if(trace||peek)model();
-  const pt=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/k,(e.clientY-b.top)/k]};
-  c.onpointerdown=e=>{if(res)return;c.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);x.fillRect(cur[0][0]-3,cur[0][1]-3,6,6)};
-  c.onpointermove=e=>{if(!cur)return;const q=pt(e);x.beginPath();x.moveTo(...cur[cur.length-1]);x.lineTo(...q);x.stroke();cur.push(q)};
-  c.onpointerup=c.onpointercancel=()=>cur=null;
-  const bar=list=>{const bt=d.querySelector('.bt');bt.innerHTML='';for(const[t,f]of list){const b=document.createElement('button');b.textContent=t;b.onclick=f;bt.append(b)}};
+  const bar=list=>{const bt=d.querySelector('.bt');bt.innerHTML='';for(const[t,f]of list){const b=document.createElement('button');b.textContent=t;b.onclick=f;bt.append(b)}tools(d,bt)};
   const again=()=>{strokes=[];res=null;view()};
   const done=ok=>{upd(s.id,ok,peek?1:0);note(s.id,'w',{type:'recall',ok,q:ok?Math.max(.5,(res.sc-40)/50):0,hint:peek?1:0});
    if(ok){P.mc[key]=Date.now();if(kind=='word')P.m[v]={word:v,u:s.id,t:Date.now()};save()}d.remove();then(true)};
@@ -213,9 +215,31 @@ async function split(f){const im=new Image();im.crossOrigin='anonymous';im.src=P
  const d=x.getImageData(0,0,W,H).data;
  const crop=([l,t,r,b])=>{const o=document.createElement('canvas'),w=r-l+7,q=b-t+7;o.width=w*4;o.height=q*4;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);g.drawImage(c,l,t,r-l+1,b-t+1,12,12,(r-l+1)*4,(b-t+1)*4);return o.toDataURL()};
  return cut((i,j)=>d[(j*W+i)*4]<170,W,H).map(([lab,sh],i)=>{const k=f+'-'+i;GW[k]=crop(sh);LB[k]=crop(lab);return'gw:'+k})}
-async function splitAll(u){for(const c of LESSON[u]){const pad=c.items.find(k=>k.startsWith('copy:'));if(!pad||c.cut)continue;const f=pad.slice(5);
- if(!SPLIT.includes(f)&&!/phrase|brief form|abbreviation/i.test(c.title))continue;
- try{const k=await split(f);if(k.length){c.items=[...k,pad];c.note='Trace each one, then write it from memory. The copy pad shows the whole chart.';c.cut=1}}catch(e){console.warn('split',f,e)}}}
+const FILL='gregg011 gregg012 gregg015 gregg016 gregg017 gregg018 gregg019 gregg020 gregg049 gregg050 gregg051 gregg058'.split(' ').concat(SPLIT);
+const CW={gregg011:'eke egg ache key gay ear ill air ail ray array airy alley hack hag',gregg012:'aim ate add eat hid tea day may me eddy ham heat head heed hate'},FW={};
+const plate=c=>(c.items.find(k=>/^(copy|sp):/.test(k))||'').split(/[:@]/).pop()||c.img?.split('/').pop().replace(/\..*/,'');
+async function splitAll(u){const done=new Set();for(const c of LESSON[u]){if(c.filled||!c.img)continue;const f=c.img.includes('/')?c.img.split('/').pop().replace(/\..*/,''):c.img;
+ if(!FILL.includes(f)&&!/phrase|brief form|abbreviation|new words/i.test(c.title))continue;if(f.startsWith('sd'))continue;
+ FW[f]=[...new Set([...(FW[f]||[]),...(CW[f]?.split(' ')||[]),...c.items.filter(k=>/^(gw|sp):/.test(k)).map(k=>k.split(/[:@]/)[1])])];
+ c.items=done.has(f)?[]:['fill:'+f];done.add(f);c.note=c.items.length?'Write each outline in the space beside its word, then compare with the chart.':c.note;c.filled=1}}
+/* the chart with only its text left: every second column (the outlines) is painted out */
+async function mask(f){const im=new Image();im.crossOrigin='anonymous';im.src=PLATE(f)+'?cut';await im.decode();
+ const c=document.createElement('canvas'),W=c.width=im.naturalWidth,H=c.height=im.naturalHeight,x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,0,0);
+ const d=x.getImageData(0,0,W,H).data,cols=columns((i,j)=>d[(j*W+i)*4]<170,W,H);if(!cols)throw 0;
+ const full=c.toDataURL();x.fillStyle='#fff';for(let i=1;i<cols.length;i+=2){const l=(cols[i-1][1]+cols[i][0])/2,r=i+1<cols.length?(cols[i][1]+cols[i+1][0])/2:W;x.fillRect(l,0,r-l,H)}
+ return{full,blank:c.toDataURL(),W,H}}
+function columns(a,W,H){const rows=runs(H,y=>{for(let x=0;x<W;x++)if(a(x,y))return 1},1).filter(r=>r[1]-r[0]>4);if(!rows.length)return;
+ const h=Math.min(rows.map(r=>r[1]-r[0]+1).sort((p,q)=>p-q)[rows.length>>1],W*.035),c=runs(W,x=>{for(let y=0;y<H;y++)if(a(x,y))return 1},Math.floor(h*.5));
+ return c.length%2?null:c}
+async function fill(key,then){const f=key.slice(5);let m;try{m=await mask(f)}catch(e){return copy('copy:'+f,()=>{then()})}
+ P.fill=P.fill||{};const d=overlay('Fill in the chart',`<div class="pair" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"><div class="me" style="position:relative;flex:1 1 320px;max-width:760px;align-self:flex-start;border:1px dashed #999"><img src="${m.blank}" alt="chart words" style="width:100%;display:block"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div><img class="key" hidden src="${m.full}" alt="manual chart" style="flex:1 1 320px;max-width:760px;width:100%;align-self:flex-start"></div>`);
+ d.insertBefore(d.querySelector('.bt'),d.children[1]);
+ const c=d.querySelector('canvas'),w=c.getBoundingClientRect().width,strokes=(P.fill[f]||[]).map(s=>s.map(p=>[p[0]*w,p[1]*w])),key2=d.querySelector('.key');
+ const keep=()=>{P.fill[f]=strokes.map(s=>s.map(p=>[+(p[0]/w).toFixed(4),+(p[1]/w).toFixed(4)]));save()};
+ d.pad=ink(c,strokes,()=>false);c.addEventListener('pointerup',keep);
+ const end=(ok)=>{keep();if(ok){P.mc[key]=Date.now();for(const x of FW[f]||[])P.m[x]??={word:x,sp:1,plate:f,t:Date.now()};save()}d.remove();then(ok)};
+ const buttons=()=>bar(d,[['✕ Close',()=>end()],['Reset',()=>{d.pad.clear();key2.hidden=true;keep();buttons()}],key2.hidden?['Done: show chart',()=>{if(!strokes.length)return;keep();key2.hidden=false;buttons()}]:['Hide chart',()=>{key2.hidden=true;buttons()}],...(key2.hidden?[]:[['Retry',()=>{d.pad.clear();key2.hidden=true;keep();buttons()}],['I got it ✓',()=>end(true)]])]);
+ buttons()}
 const tag=k=>LB[k]?`<img src="${LB[k]}" alt="chart item" style="height:22px;vertical-align:middle">`:null;
 const src=row=>String(row).startsWith('data:')?row:`data/mountain/img/${row}.png`;
 async function peaks(){const ix=await get('index.json').catch(()=>null);
