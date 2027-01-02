@@ -122,7 +122,8 @@ function comp(c,i){if(!c.items.length&&!c.quiz)return'';let h=`<div class="tip">
  if(c.quiz){const q=c.quiz;h+=`<p>${q[0]} ${P.mc['quiz:'+n+':'+c.title]?'✓':''}</p>${q[1].map(o=>`<button class="w ${P.mc['quiz:'+n+':'+c.title]&&o==q[2]?'right':''}" data-q="${i}">${o}</button>`).join('')}`}
  return h+'</div>'}
 function overlay(title,body){const d=document.createElement('div');d.id='tr';d.style.overflow='auto';d.innerHTML=`<h2>${title}</h2>${body}<p class="msg" style="text-align:center"></p><div class="bt" style="text-align:center"></div>`;document.body.append(d);return d}
-function ink(c,strokes,locked,k=1){const r=c.getBoundingClientRect(),z=devicePixelRatio||1,x=c.getContext('2d'),hist=[];c.width=r.width*z;c.height=r.height*z;x.scale(z*k,z*k);x.lineWidth=3/k;x.lineCap=x.lineJoin='round';x.strokeStyle=x.fillStyle='#111';c.style.touchAction='none';let cur,down;
+/* W = fixed drawing width (0 = screen pixels). The layer re-sizes itself whenever its box changes. */
+function ink(c,strokes,locked,W=0){const x=c.getContext('2d'),hist=[];c.style.touchAction='none';let cur,down,k=1;
  const dot=p=>x.fillRect(p[0]-2/k,p[1]-2/k,4/k,4/k),line=(a,b)=>{x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()};
  const redraw=()=>{x.clearRect(0,0,c.width,c.height);for(const s of strokes){dot(s[0]);for(let i=1;i<s.length;i++)line(s[i-1],s[i])}};
  const pt=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/k,(e.clientY-b.top)/k]};
@@ -131,7 +132,9 @@ function ink(c,strokes,locked,k=1){const r=c.getBoundingClientRect(),z=devicePix
  const pad={erasing:false,redraw,undo(){if(locked())return;const h=hist.pop();if(h)strokes.splice(0,strokes.length,...h);else strokes.pop();redraw()},clear(){hist.push([...strokes]);strokes.length=0;redraw()}};
  c.onpointerdown=e=>{if(locked())return;c.setPointerCapture(e.pointerId);down=true;const p=pt(e);if(pad.erasing)return rub(p);hist.push([...strokes]);cur=[p];strokes.push(cur);dot(p)};
  c.onpointermove=e=>{if(!down)return;const p=pt(e);if(pad.erasing)return rub(p);if(cur){line(cur[cur.length-1],p);cur.push(p)}};
- c.onpointerup=c.onpointercancel=()=>{down=false;cur=null};redraw();return pad}
+ c.onpointerup=c.onpointercancel=()=>{down=false;cur=null};
+ function size(){const r=c.getBoundingClientRect(),z=devicePixelRatio||1;if(!r.width||!r.height)return;c.width=r.width*z;c.height=r.height*z;k=W?r.width/W:1;x.setTransform(z*k,0,0,z*k,0,0);x.lineWidth=3/k;x.lineCap=x.lineJoin='round';x.strokeStyle=x.fillStyle='#111';redraw()}
+ size();if(window.ResizeObserver)new ResizeObserver(size).observe(c);return pad}
 function tools(d,bt){if(!d.pad)return;const u=document.createElement('button'),e=document.createElement('button');u.textContent='↶ Undo';u.onclick=()=>d.pad.undo();
  const label=()=>e.textContent=d.pad.erasing?'✎ Draw':'⌫ Eraser';label();e.onclick=()=>{d.pad.erasing=!d.pad.erasing;label()};bt.prepend(u,e)}
 function bar(d,list){const bt=d.querySelector('.bt');bt.innerHTML='';for(const[t,f]of list){const b=document.createElement('button');b.textContent=t;b.onclick=f;bt.append(b)}tools(d,bt)}
@@ -174,7 +177,7 @@ function drill(key,then){if(key.startsWith('fill:'))return fill(key,()=>then());
  const d=document.createElement('div');d.id='tr';document.body.append(d);
  function view(){d.innerHTML=`<h2>${kind=='word'?'Write “'+v+'”':(trace?'Trace ':'Write ')+s.l}</h2><div class="bx"><svg viewBox="0 0 600 320" style="position:absolute;inset:0;width:100%;height:100%"><line x1="30" x2="570" y1="190" y2="190" stroke="#bbb" stroke-dasharray="4 6"/><g></g></svg><canvas></canvas></div><p class="msg" style="text-align:center">${trace?'Trace from the green dot.':'Write it from memory.'}</p><div class="bt" style="text-align:center"></div>`;
   const bx=d.querySelector('.bx');bx.style.height='auto';bx.style.aspectRatio='600/320';
-  const g=d.querySelector('g'),c=d.querySelector('canvas'),r=c.getBoundingClientRect(),k=r.width/600;d.pad=ink(c,strokes,()=>!!res,k);
+  const g=d.querySelector('g'),c=d.querySelector('canvas'),r=c.getBoundingClientRect(),k=r.width/600;d.pad=ink(c,strokes,()=>!!res,600);
   const model=()=>{drawGrad(g,D(it),{w:5,dots:DOTS(it)});const m=document.getElementById('meas');m.setAttribute('d',D(it));const a=m.getPointAtLength(0);g.insertAdjacentHTML('beforeend',`<circle cx="${a.x}" cy="${a.y}" r="8" fill="#2a8a4a"/>`)};
   if(trace||peek)model();
   const bar=list=>{const bt=d.querySelector('.bt');bt.innerHTML='';for(const[t,f]of list){const b=document.createElement('button');b.textContent=t;b.onclick=f;bt.append(b)}tools(d,bt)};
@@ -234,9 +237,9 @@ function columns(a,W,H){const rows=runs(H,y=>{for(let x=0;x<W;x++)if(a(x,y))retu
 async function fill(key,then){const f=key.slice(5);let m;try{m=await mask(f)}catch(e){return copy('copy:'+f,()=>{then()})}
  P.fill=P.fill||{};const d=overlay('Fill in the chart',`<div class="pair" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"><div class="me" style="position:relative;flex:1 1 320px;max-width:760px;align-self:flex-start;border:1px dashed #999"><img src="${m.blank}" alt="chart words" style="width:100%;display:block"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div><img class="key" hidden src="${m.full}" alt="manual chart" style="flex:1 1 320px;max-width:760px;width:100%;align-self:flex-start"></div>`);
  d.insertBefore(d.querySelector('.bt'),d.children[1]);
- const c=d.querySelector('canvas'),w=c.getBoundingClientRect().width,strokes=(P.fill[f]||[]).map(s=>s.map(p=>[p[0]*w,p[1]*w])),key2=d.querySelector('.key');
+ const c=d.querySelector('canvas'),w=1000,strokes=(P.fill[f]||[]).map(s=>s.map(p=>[p[0]*w,p[1]*w])),key2=d.querySelector('.key');
  const keep=()=>{P.fill[f]=strokes.map(s=>s.map(p=>[+(p[0]/w).toFixed(4),+(p[1]/w).toFixed(4)]));save()};
- d.pad=ink(c,strokes,()=>false);c.addEventListener('pointerup',keep);
+ d.pad=ink(c,strokes,()=>false,w);c.addEventListener('pointerup',keep);
  const end=(ok)=>{keep();if(ok){P.mc[key]=Date.now();for(const x of FW[f]||[])P.m[x]??={word:x,sp:1,plate:f,t:Date.now()};save()}d.remove();then(ok)};
  const buttons=()=>bar(d,[['✕ Close',()=>end()],['Reset',()=>{d.pad.clear();key2.hidden=true;keep();buttons()}],key2.hidden?['Done: show chart',()=>{if(!strokes.length)return;keep();key2.hidden=false;buttons()}]:['Hide chart',()=>{key2.hidden=true;buttons()}],...(key2.hidden?[]:[['Retry',()=>{d.pad.clear();key2.hidden=true;keep();buttons()}],['I got it ✓',()=>end(true)]])]);
  buttons()}
